@@ -1,0 +1,18 @@
+{
+  "name": "샤인영어 일간 리포트",
+  "short_name": "샤인리포트",
+  "description": "샤인영어(대구 수성구) 원장 전용 일간 리포트 데스크",
+  "lang": "ko-KR",
+  "dir": "ltr",
+  "start_url": "/shine-report/desk/",
+  "scope": "/shine-report/desk/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f7f4ee",
+  "theme_color": "#1b2a4a",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

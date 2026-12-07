@@ -122,6 +122,29 @@ textarea{resize:vertical;line-height:1.6;min-height:62px}
 .hw-row input[type=checkbox]{flex:0 0 auto;width:15px;height:15px;accent-color:#1b2a4a}
 .hw-row .grow{flex:1}
 .hw-row input[type=text]{padding:5px 8px;font-size:12px}
+.hw-row textarea{padding:5px 8px;font-size:12px;line-height:1.5;min-height:30px;resize:vertical}
+
+/* ---------------- 반 숙제 일괄 넣기 ---------------- */
+.hw-bulk{margin:0 0 10px;border:1px solid #e6dcc4;border-radius:13px;background:linear-gradient(180deg,#fffdf7,#fdf9ef);overflow:hidden}
+.hw-bulk[open]{box-shadow:var(--shadow-soft)}
+.hw-bulk>summary{display:flex;align-items:center;gap:7px;padding:9px 11px;cursor:pointer;list-style:none;font-size:12px;font-weight:800;color:#1b2a4a}
+.hw-bulk>summary::-webkit-details-marker{display:none}
+.hw-bulk>summary::after{content:"▾";margin-left:auto;color:#b3aa96;font-size:10px}
+.hw-bulk[open]>summary::after{content:"▴"}
+.hw-bulk>summary .hb-count{margin-left:2px;font-size:10px;font-weight:700;color:#8d8674;background:#f2ecdd;border-radius:5px;padding:1px 6px}
+.hb-body{padding:0 11px 11px}
+.hb-row{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.hb-row select{flex:1;font-size:12px;padding:6px 8px}
+.hb-row .hb-today{flex:0 0 auto;font-size:10px;font-weight:800;color:#2f6a45;background:#e6f1e9;border-radius:5px;padding:3px 7px}
+.hb-hint{margin:0 0 6px;font-size:10px;line-height:1.6;color:#a8987a}
+.hb-hint b{color:#8a7440}
+.hb-text{width:100%;min-height:130px;font-size:12.5px;line-height:1.7;padding:8px 9px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.hb-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.hb-actions button{flex:1 1 30%;border:1px solid #e2d9c4;background:#fff;color:#5b6270;border-radius:9px;padding:7px 8px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit}
+.hb-actions button:hover{border-color:var(--gold);color:var(--gold-strong)}
+.hb-actions button.primary{flex:1 1 100%;background:linear-gradient(135deg,#dcbd74,#c8a252);border-color:transparent;color:#1b2a4a;box-shadow:0 4px 12px rgba(200,162,82,.28)}
+.hb-msg{margin:6px 0 0;min-height:14px;font-size:10.5px;font-weight:600;line-height:1.55;color:#2f6a45}
+.hb-msg.err{color:#b4453b}
 .tile-row{display:grid;grid-template-columns:58px 46px 1fr 64px 26px;gap:4px;margin-bottom:4px}
 .tile-row input{padding:5px 7px;font-size:12px}
 .muted{color:var(--muted);font-size:10.5px}
@@ -239,6 +262,7 @@ textarea{resize:vertical;line-height:1.6;min-height:62px}
 .report .check.is-done .box{border-color:var(--navy);background:var(--navy)}
 .report .check.is-done .box::after{content:"";position:absolute;left:5px;top:1.5px;width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(42deg)}
 .report .check.is-done .label{color:#9aa1ad;text-decoration:line-through;text-decoration-color:#c9cfd8}
+.report .check .label{white-space:pre-wrap}
 .report .check .label small{display:block;margin-top:1px;font-size:11px;color:var(--muted);text-decoration:none}
 .report .check-note{margin:11px 0 0;font-size:11.5px;color:var(--muted)}
 .report .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
@@ -448,6 +472,23 @@ body.locked .gate{display:flex}
         <button class="cloud-btn" type="button" id="btnDraftSave" title="지금 입력한 내용을 임시저장으로 대기함에 올립니다">☁️ 임시저장 올리기</button>
         <button class="cloud-btn" type="button" id="btnDraftBox" title="폰에서 올린 초안을 불러옵니다">☁️ 대기함 <span class="draft-badge zero" id="draftBadge">대기 0건</span></button>
       </div>
+      <details class="hw-bulk" id="hwBulk" open>
+        <summary><span>📚 반 숙제 일괄 넣기</span> <span class="hb-count" id="hbCount"></span></summary>
+        <div class="hb-body">
+          <div class="hb-row">
+            <select id="hbGroup" aria-label="반 선택"></select>
+            <span class="hb-today" id="hbToday" hidden>오늘 수업</span>
+          </div>
+          <p class="hb-hint" id="hbHint"></p>
+          <textarea class="hb-text" id="hbText" spellcheck="false" placeholder="반을 고르고 [기본 양식 불러오기]를 누르면 여기에 숙제가 채워집니다.&#10;☆12월 7일 (월) 숙제&#10;&#10;1. 어휘 ..."></textarea>
+          <div class="hb-actions">
+            <button type="button" id="hbLoad">📄 기본 양식 불러오기</button>
+            <button type="button" id="hbCopy">📋 단톡용 복사</button>
+            <button type="button" class="primary" id="hbApply">📚 이 반 전체 리포트에 넣기</button>
+          </div>
+          <p class="hb-msg" id="hbMsg"></p>
+        </div>
+      </details>
       <div class="tabs" id="tabs"></div>
       <input id="search" class="search" type="text" placeholder="이름 · 학교 · 아이디 검색">
       <div class="stu-list" id="stuList"></div>
@@ -501,6 +542,17 @@ body.locked .gate{display:flex}
       <button id="draftClose">닫기</button>
     </div>
     <p class="modal-msg" id="draftMsg"></p>
+  </div>
+</div>
+<div class="modal" id="hwModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="hwModalTitle">
+    <h3 id="hwModalTitle">📚 반 숙제 넣기</h3>
+    <p id="hwModalMsg"></p>
+    <div class="modal-actions">
+      <button class="save" id="hwOverwrite">덮어쓰기</button>
+      <button id="hwAppend">뒤에 추가</button>
+      <button id="hwCancel">취소</button>
+    </div>
   </div>
 </div>
 <input type="file" id="photoInput" accept="image/*" multiple hidden>
@@ -1723,6 +1775,431 @@ function applyBooksToGroup(){
 }
 
 /* ============================================================
+   2-C. 반 숙제 일괄 넣기 (반 기본 양식 · 전원 반영 · 단톡 복사)
+   ============================================================ */
+/* 반별 기본 숙제 양식 — 문법 요일(월·화·수)과 독해 요일(목·금·토) 두 벌.
+   쪽수·Day는 최근에 보낸 숙제를 그대로 넣어 두었으니, 불러온 뒤 이번 주 범위만 고쳐 쓴다. */
+var HW_TEMPLATES = {
+  "월/목 3-5 초등": {
+    grammar: [
+      "1. 어휘",
+      "(1) 어원편: 1,2 암기",
+      "(2) 중등고난도: 13,14 암기 (유나)",
+      "(틀린 단어 3번씩 쓰기)",
+      "",
+      "2. 쓰마중 ch.6",
+      "(1) 책 노트 정리 꼼꼼히: 92,96쪽",
+      "(2) 책 풀고 채점: 98~101쪽",
+      "(3) 틀린 문장 (고쳐서) 정답만 노트에 한 번씩 꼭 쓰기: 90~95쪽",
+      "",
+      "3. 클래스카드 문법: 2개 완료",
+      "",
+      "4. 클래스카드 듣기: 없음"
+    ].join("\n"),
+    reading: [
+      "1. 어휘",
+      "(1) 어원편: 3,4 암기",
+      "(2) 유나: 15,16 암기",
+      "(틀린 단어 3번씩 쓰기)",
+      "",
+      "2. 클래스카드 문법: 없음",
+      "",
+      "3. 클래스카드 듣기: 1개",
+      "",
+      "4. 리딩 인사이드",
+      "(1) 노트에 1번 따라 쓰고 + 해석 쓰기: 20,22쪽",
+      "(2) 워크북 풀고 채점: 10~13쪽",
+      "(3) 클카 어휘, 문장 복습(직독직해), 테스트"
+    ].join("\n")
+  },
+  "월/목 5-7": {
+    grammar: [
+      "1. 어휘 39,40 암기",
+      "(틀린 단어 3번씩 쓰기)",
+      "",
+      "2. 문마중 ch.5 to 부정사",
+      "(1) 책 노트 정리: 54~59쪽",
+      "(2) 책 풀고 채점: 60~63쪽",
+      "(3) 워크북: 32~39쪽 풀고 채점",
+      "",
+      "3. 클래스카드 문법: 2개 완료",
+      "",
+      "4. 클래스카드 듣기: 없음"
+    ].join("\n"),
+    reading: [
+      "1. 클래스카드 문법: 없음",
+      "",
+      "2. 어휘: 41,42 암기",
+      "(틀린 단어 3번씩 쓰기)",
+      "",
+      "3. 클래스카드 듣기: 1개",
+      "",
+      "4. 리딩마스터",
+      "(1) 워크북 풀고 채점: 6,7쪽",
+      "(2) 워크북에 본문 해석 + 끊어읽기: 44쪽 (정답 꼭 확인)",
+      "(3) 클카 어휘, 문장 복습(직독직해), 테스트"
+    ].join("\n")
+  },
+  "화/금 3-5 초등": {
+    grammar: [
+      "1. 어휘 27,28 암기",
+      "(틀린 단어 3번씩 쓰기)",
+      "",
+      "2. 그래머인사이드 ch.12 가정법",
+      "(1) 책 노트 정리: 156쪽",
+      "(2) 책 풀고 채점: 없음",
+      "(3) 워크북: 122~124쪽 풀고 채점",
+      "",
+      "3. 클래스카드 문법: 2개 완료",
+      "",
+      "4. 클래스카드 듣기: 없음"
+    ].join("\n"),
+    reading: [
+      "1. 어휘 어원편: 29,30 암기",
+      "(틀린 단어 3번씩 쓰기)",
+      "",
+      "2. 클래스카드 문법: 없음",
+      "",
+      "3. 클래스카드 듣기: 1개",
+      "",
+      "4. 리딩 인사이드",
+      "(1) 노트에 1번 해석 + 따라 쓰기: 14,16쪽",
+      "(2) 워크북 풀고 채점: 6~9쪽",
+      "(3) 클카 어휘, 문장 복습(직독직해), 테스트"
+    ].join("\n")
+  },
+  "화/금 5-7": {
+    grammar: [
+      "1. 어휘: 26일 암기",
+      "(한별, 서율, 예준, 다빈: 39,40일 암기)",
+      "(틀린 단어 3번씩 노트에 쓰기)",
+      "",
+      "2. 문마중 ch.7 동명사",
+      "(1) 책 노트 정리: 78~81쪽",
+      "(2) 책 풀고 채점: 없음",
+      "(3) 워크북 풀고 채점: 48~51쪽",
+      "",
+      "3. 클래스카드 문법: 2개 완료",
+      "",
+      "4. 클래스카드 듣기: 없음"
+    ].join("\n"),
+    reading: [
+      "1. 클래스카드 문법: 없음",
+      "",
+      "2. 어휘: 27일 암기",
+      "(한별, 서율, 예준, 다빈: 41,42일 암기)",
+      "(틀린 단어 3번씩 쓰기)",
+      "",
+      "3. 수능 딥독",
+      "(1) 책 풀고 채점: 없음",
+      "(2) 워크북 풀고 채점: 74~79쪽",
+      "(3) 클카 어휘+문장 복습(직독직해), 테스트 통과",
+      "",
+      "4. 클래스카드 듣기: 1개"
+    ].join("\n")
+  },
+  "수/토 초등": {
+    grammar: [
+      "1. 어휘: 25일차 암기",
+      "",
+      "2. 그래머인사이드 ch.12",
+      "(1) 책 노트 정리: 160,162,164쪽",
+      "(2) 책 풀고 채점: 없음",
+      "(3) 워크북: 127~135쪽 풀고 채점",
+      "",
+      "3. 클래스카드 문법: 2개 완료",
+      "",
+      "4. 클래스카드 듣기: 없음"
+    ].join("\n"),
+    reading: [
+      "1. 클래스카드 문법: 없음",
+      "",
+      "2. 어휘: 26일 암기",
+      "(틀린 단어 3번씩 쓰기)",
+      "",
+      "3. 클래스카드 듣기: 1개",
+      "",
+      "4. 리딩 튜터",
+      "(1) 본문 1번 따라 쓰기 + 해석, 오른쪽 단어 노트에 쓰기: 84,86,92쪽",
+      "(2) 워크북 풀고 채점: 154~156쪽",
+      "(3) 클카 어휘, 문장 복습(직독직해), 테스트 완료",
+      "(4) 책 풀고 채점: 88~89쪽"
+    ].join("\n")
+  },
+  "월/목 7-9 중3": {
+    grammar: [
+      "1. 어휘:",
+      "(틀린 단어 3번씩 쓰기)",
+      "",
+      "2. 문법:",
+      "",
+      "3. 듣기:",
+      "",
+      "4. 독해:"
+    ].join("\n"),
+    reading: [
+      "1. 어휘:",
+      "(틀린 단어 3번씩 쓰기)",
+      "",
+      "2. 문법:",
+      "",
+      "3. 듣기:",
+      "",
+      "4. 독해:"
+    ].join("\n")
+  },
+  "화/금 7-9 중2": {
+    grammar: [
+      "1. 어휘:",
+      "(틀린 단어 3번씩 쓰기)",
+      "",
+      "2. 문법:",
+      "",
+      "3. 듣기:",
+      "",
+      "4. 독해:"
+    ].join("\n"),
+    reading: [
+      "1. 어휘:",
+      "(틀린 단어 3번씩 쓰기)",
+      "",
+      "2. 문법:",
+      "",
+      "3. 듣기:",
+      "",
+      "4. 독해:"
+    ].join("\n")
+  },
+  "수/토 중2": {
+    grammar: [
+      "1. 어휘:",
+      "(틀린 단어 3번씩 쓰기)",
+      "",
+      "2. 문법:",
+      "",
+      "3. 듣기:",
+      "",
+      "4. 독해:"
+    ].join("\n"),
+    reading: [
+      "1. 어휘:",
+      "(틀린 단어 3번씩 쓰기)",
+      "",
+      "2. 문법:",
+      "",
+      "3. 듣기:",
+      "",
+      "4. 독해:"
+    ].join("\n")
+  }
+};
+
+var hb = { group:"", dirty:false, texts:{} };
+var _hbPending = null;
+
+function hbEl(id){ return document.getElementById(id); }
+function hbMsg(text, isErr){
+  var el = hbEl("hbMsg"); if(!el) return;
+  el.textContent = text||""; el.className = "hb-msg"+(isErr?" err":"");
+}
+/* 숙제 머리말: ☆12월 7일 (월) 숙제 */
+function hwHeader(iso){
+  var d = parseISO(iso);
+  return "☆"+(d.getMonth()+1)+"월 "+d.getDate()+"일 ("+WEEK[d.getDay()]+") 숙제";
+}
+/* 이 반의 수업 요일(월/목 …)과 날짜가 맞으면 문법/독해 구분을 돌려준다 */
+function hwKindFor(group, iso){
+  var m = /^(월|화|수)\/(목|금|토)/.exec(String(group||""));
+  if(!m) return "";
+  var w = WEEK[parseISO(iso).getDay()];
+  if(w===m[1]) return "grammar";
+  if(w===m[2]) return "reading";
+  return "";
+}
+function hwTemplateFor(group, iso){
+  var t = HW_TEMPLATES[group];
+  if(!t) return "";
+  var kind = hwKindFor(group, iso) || weekdayType(iso) || "grammar";
+  return t[kind] || t.grammar || t.reading || "";
+}
+/* 적어 둔 숙제 글을 리포트 항목으로 나눈다: 1. 2. 3. 이 한 항목, (1) 등은 그 항목의 아랫줄 */
+function hbParse(text){
+  var lines = String(text||"").replace(/\r/g,"").split("\n");
+  var items = [], cur = null, header = "";
+  lines.forEach(function(raw){
+    var line = raw.replace(/\s+$/,"");
+    var t = line.trim();
+    if(!t) return;
+    if(!header && /^[☆★]/.test(t)){ header = t; return; }
+    var m = /^(\d+)[.)]\s*(.*)$/.exec(t);
+    if(m){ cur = {text:m[2], done:false, note:""}; items.push(cur); return; }
+    if(cur){ cur.text += "\n"+line.replace(/^\s+/,""); }
+    else { cur = {text:t, done:false, note:""}; items.push(cur); }
+  });
+  items = items.filter(function(it){ return String(it.text||"").trim()!==""; });
+  items.forEach(function(it){ it.text = String(it.text).trim(); });
+  return {header:header, items:items};
+}
+function hbTodaysGroups(){
+  return GROUPS.filter(function(g){ return !!hwKindFor(g.key, ui.date); }).map(function(g){ return g.key; });
+}
+function hbRenderGroupSelect(prefer){
+  var sel = hbEl("hbGroup");
+  if(!sel) return;
+  var today = hbTodaysGroups();
+  var cur = prefer || sel.value || hb.group;
+  var list = GROUPS.slice().sort(function(a,b){
+    var ai = today.indexOf(a.key), bi = today.indexOf(b.key);
+    if(ai>=0 && bi>=0) return ai-bi;
+    if(ai>=0) return -1;
+    if(bi>=0) return 1;
+    return 0;
+  });
+  sel.innerHTML = list.map(function(g){
+    return '<option value="'+esc(g.key)+'">'+esc(g.key)+' · '+g.count+'명'+(today.indexOf(g.key)>=0?' (오늘)':'')+'</option>';
+  }).join("");
+  if(cur && list.some(function(g){ return g.key===cur; })) sel.value = cur;
+  else if(today.length) sel.value = today[0];
+  else if(list.length) sel.value = list[0].key;
+  hb.group = sel.value;
+}
+function hbRefresh(){
+  var sel = hbEl("hbGroup");
+  if(!sel) return;
+  var g = sel.value;
+  var grp = GROUPS.filter(function(x){ return x.key===g; })[0];
+  var kind = hwKindFor(g, ui.date);
+  var badge = hbEl("hbToday"); if(badge) badge.hidden = !kind;
+  var cnt = hbEl("hbCount"); if(cnt) cnt.textContent = grp ? grp.count+"명" : "";
+  var hint = hbEl("hbHint");
+  if(!hint) return;
+  var d = parseISO(ui.date), day = WEEK[d.getDay()];
+  var t = [];
+  t.push("<b>"+esc(g)+"</b> "+(grp?grp.count+"명":"")+" · "+(kind==="reading"?"독해(목·금·토) 양식":"문법(월·화·수) 양식"));
+  if(grp && !kind) t.push(day+"요일은 이 반 수업일이 아닙니다 — 다른 날짜로 확인하세요");
+  hint.innerHTML = t.join("<br>");
+}
+function hbFixHeader(){
+  var ta = hbEl("hbText"); if(!ta) return;
+  var lines = String(ta.value||"").split("\n");
+  for(var i=0;i<lines.length;i++){
+    if(/^\s*[☆★]/.test(lines[i]) && /숙제\s*$/.test(lines[i].trim())){
+      var h = hwHeader(ui.date);
+      if(lines[i].trim() !== h){ lines[i] = h; ta.value = lines.join("\n"); }
+      return;
+    }
+  }
+}
+function hbLoadTemplate(){
+  var sel = hbEl("hbGroup"), ta = hbEl("hbText");
+  if(!sel || !ta) return;
+  var g = sel.value;
+  var body = hwTemplateFor(g, ui.date);
+  if(!body){ hbMsg("이 반의 기본 양식이 없습니다 — 아래에 직접 적어 주세요", true); return; }
+  ta.value = hwHeader(ui.date) + "\n\n" + body;
+  hb.dirty = false;
+  hb.texts[g] = ta.value;
+  var kind = hwKindFor(g, ui.date);
+  hbMsg(g+" · "+(kind==="reading"?"독해":"문법")+" 양식을 불러왔습니다 · 이번 주 쪽수·Day만 고쳐 쓰세요");
+  ta.focus();
+}
+function hbCopy(){
+  var ta = hbEl("hbText");
+  if(!ta) return;
+  if(!String(ta.value||"").trim()){ hbMsg("복사할 숙제를 먼저 적어 주세요", true); return; }
+  hbFixHeader();
+  copyText(String(ta.value||"").trim(), "단톡에 붙여넣을 숙제를 복사했습니다");
+  hbMsg("복사했습니다 · 단톡방에 그대로 붙여넣으세요");
+}
+function closeHwModal(){
+  var m = hbEl("hwModal"); if(m) m.hidden = true;
+  _hbPending = null;
+}
+function hbApplyClick(){
+  var ta = hbEl("hbText"), sel = hbEl("hbGroup");
+  if(!ta || !sel) return;
+  var parsed = hbParse(ta.value);
+  if(!parsed.items.length){ hbMsg("숙제 내용을 먼저 적어 주세요", true); return; }
+  var g = sel.value;
+  var targets = STUDENTS.filter(function(s){ return s.group===g; });
+  if(!targets.length){ hbMsg("이 반에 학생이 없습니다", true); return; }
+  var filled = targets.filter(function(s){
+    var e = getEntry(ui.date, s.name);
+    return !!(e && (e.homework||[]).some(function(h){ return String(h.text||"").trim()!==""; }));
+  });
+  if(filled.length){
+    _hbPending = {items:parsed.items, targets:targets, group:g};
+    hbEl("hwModalMsg").innerHTML = esc(g)+" "+targets.length+"명 중 <b>"+filled.length+"명</b>에게 이미 숙제가 들어 있습니다.<br>그 학생들의 숙제를 어떻게 할까요?";
+    hbEl("hwModal").hidden = false;
+  }else{
+    hbApplyDo("replace", parsed.items, targets, g);
+  }
+}
+function hbApplyDo(mode, items, targets, g){
+  var made = 0;
+  targets.forEach(function(s){
+    var saved = getEntry(ui.date, s.name);
+    var e, isNew = !saved;
+    if(isNew){ e = defaultEntry(s, ui.date, "good"); made++; }
+    else { e = JSON.parse(JSON.stringify(saved)); }
+    var clone = items.map(function(it){ return {text:it.text, done:false, note:it.note||""}; });
+    var hasOwn = (e.homework||[]).some(function(h){ return String(h.text||"").trim()!==""; });
+    if(mode==="append" && hasOwn){
+      e.homework = (e.homework||[]).filter(function(h){ return String(h.text||"").trim()!==""; }).concat(clone);
+    }else{
+      e.homework = clone;
+    }
+    if(!String(e.homeworkNote||"").trim()) e.homeworkNote = "숙제 확인은 다음 수업 10분에 함께 합니다.";
+    putEntry(ui.date, s.name, e);
+  });
+  store.lastDate = ui.date;
+  persist();
+  var me = ui.name ? studentByName(ui.name) : null;
+  if(me && me.group===g){
+    var again = getEntry(ui.date, ui.name);
+    if(again){ entry = JSON.parse(JSON.stringify(again)); renderEditor(); renderPreview(); }
+  }
+  renderList(); renderCount();
+  hbMsg(g+" "+targets.length+"명 리포트에 숙제를 "+(mode==="append"?"뒤에 추가":"넣었습니다")+(made?" · 새 리포트 "+made+"명":""), false);
+  toast(g+" "+targets.length+"명 리포트에 숙제를 "+(mode==="append"?"추가":"넣었습니다"));
+  closeHwModal();
+}
+function hbOnDateChange(){
+  var ta = hbEl("hbText"), sel = hbEl("hbGroup");
+  if(!ta || !sel) return;
+  var before = hb.group;
+  hbRenderGroupSelect(before);
+  if(!String(ta.value||"").trim() && sel.value !== before){
+    hb.group = sel.value;
+    ta.value = hb.texts[hb.group] || "";
+  }
+  if(String(ta.value||"").trim()) hbFixHeader();
+  hbRefresh();
+}
+function initHwPanel(){
+  if(!hbEl("hbGroup")) return;
+  hbRenderGroupSelect("");
+  hbRefresh();
+  hbEl("hbGroup").addEventListener("change", function(){
+    hb.texts[hb.group] = hbEl("hbText").value;
+    hb.group = this.value;
+    hbEl("hbText").value = hb.texts[hb.group] || "";
+    hb.dirty = false;
+    hbMsg("");
+    hbRefresh();
+  });
+  hbEl("hbText").addEventListener("input", function(){ hb.dirty = true; });
+  hbEl("hbLoad").addEventListener("click", hbLoadTemplate);
+  hbEl("hbApply").addEventListener("click", hbApplyClick);
+  hbEl("hbCopy").addEventListener("click", hbCopy);
+  hbEl("hwOverwrite").addEventListener("click", function(){ var p = _hbPending; if(p) hbApplyDo("replace", p.items, p.targets, p.group); });
+  hbEl("hwAppend").addEventListener("click", function(){ var p = _hbPending; if(p) hbApplyDo("append", p.items, p.targets, p.group); });
+  hbEl("hwCancel").addEventListener("click", closeHwModal);
+  hbEl("hwModal").addEventListener("click", function(e){ if(e.target.id==="hwModal") closeHwModal(); });
+  document.addEventListener("keydown", function(e){ if(e.key==="Escape" && !hbEl("hwModal").hidden) closeHwModal(); });
+}
+
+/* ============================================================
    3. 상태
    ============================================================ */
 var ui = {date: todayISO(), group:"전체", query:"", name:"", bookOpenName:""};
@@ -1996,9 +2473,11 @@ function bookSetHtml(e){
     + '</details>';
 }
 function rowHomework(i, h){
+  var val = String(h.text==null?"":h.text);
+  var rows = Math.max(1, Math.min(8, val.split("\n").length));
   return '<div class="hw-row">'
     + '<input type="checkbox" data-path="homework.'+i+'.done" data-bool="1"'+(h.done?" checked":"")+'>'
-    + '<div class="grow"><input type="text" data-path="homework.'+i+'.text" value="'+esc(h.text)+'" placeholder="숙제 내용">'
+    + '<div class="grow"><textarea rows="'+rows+'" data-path="homework.'+i+'.text" placeholder="숙제 내용 (1. 2. 로 나누면 항목별 체크)">'+esc(val)+'</textarea>'
     + '<input type="text" data-path="homework.'+i+'.note" value="'+esc(h.note||"")+'" placeholder="짧은 안내(선택)" style="margin-top:3px;font-size:11px;padding:3px 8px;color:#6a7280"></div>'
     + '<button class="del" data-act="delHw" data-i="'+i+'" title="삭제">✕</button></div>';
 }
@@ -2315,7 +2794,7 @@ function buildReportHTML(url){
     + '<meta property="og:url" content="'+esc(url)+'">\n'
     + '<meta name="twitter:card" content="summary">\n'
     + '<style>\n'+REPORT_CSS+'\n'
-    + '.note-body,.lesson-detail,.prev-hw-text{white-space:pre-wrap}\n'
+    + '.note-body,.lesson-detail,.prev-hw-text,.check .label{white-space:pre-wrap}\n'
     + '.tiles[data-count="1"]{grid-template-columns:minmax(0,1fr)}\n'
     + '.empty{color:#b3ab99;font-size:13.5px}\n'
     + '</style>\n</head>\n<body>\n<div class="wrap">\n'
@@ -3598,6 +4077,7 @@ function init(){
     if(entry && ui.name) putEntry(ui.date, ui.name, entry);
     ui.date = e.target.value || todayISO();
     store.lastDate = ui.date; persist();
+    hbOnDateChange();
     var saved = ui.name ? getEntry(ui.date, ui.name) : null;
     if(saved) entry = JSON.parse(JSON.stringify(saved));
     else if(ui.name) entry = defaultEntry(studentByName(ui.name)||{}, ui.date, "good");
@@ -3633,6 +4113,9 @@ function init(){
     var el = e.target;
     if(el.dataset && el.dataset.book){ setBookSetting(ui.name, el.dataset.book, el.value); return; }
     if(!entry || !el.dataset || !el.dataset.path) return;
+    if(el.tagName==="TEXTAREA" && el.dataset.path.indexOf("homework.")===0){
+      el.rows = Math.max(1, Math.min(8, String(el.value||"").split("\n").length));
+    }
     if(el.type==="checkbox"){ setPath(entry, el.dataset.path, el.checked); }
     else if(el.dataset.path==="grade"){ setPath(entry,"grade",el.value); }
     else { setPath(entry, el.dataset.path, el.value); }
@@ -3772,6 +4255,7 @@ function init(){
     if(b) setMobileTab(b.getAttribute("data-mtab"));
   });
 
+  initHwPanel();
   document.getElementById("btnDraftSave").addEventListener("click", saveDraftToBox);
   document.getElementById("btnDraftBox").addEventListener("click", openDraftModal);
   document.getElementById("draftRefresh").addEventListener("click", function(){ draftMsg(""); refreshDrafts(); });

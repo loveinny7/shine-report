@@ -4,14 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>샤인영어 · 리포트 데스크</title>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="theme-color" content="#1b2a4a">
 <meta name="robots" content="noindex, nofollow">
 <meta name="googlebot" content="noindex, nofollow">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="샤인리포트">
+<meta name="apple-mobile-web-app-title" content="샤인데스크">
+<meta name="application-name" content="샤인데스크">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 /* ============================================================
@@ -28,7 +30,10 @@
 }
 *,*::before,*::after{box-sizing:border-box}
 html,body{height:100%}
-body{margin:0;background:#e9e6de;color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.55;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;word-break:keep-all}
+html{overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:#e9e6de;color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.55;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-x:hidden;max-width:100vw}
+img,video,canvas{max-width:100%}
+button,select,input,textarea,a{touch-action:manipulation}
 button{font-family:inherit}
 .app{display:flex;min-height:100vh;align-items:flex-start}
 
@@ -435,40 +440,184 @@ body.locked .gate{display:flex}
 /* ---------------- 모바일 상단 탭 (768px 이하) ---------------- */
 .mtabs{display:none}
 .lbl-m{display:none}
+
+/* ============================================================
+   모바일 (768px 이하) — 손가락으로 쓰는 화면
+   · 입력칸 16px (자동 확대 방지) · 터치 타깃 44px 이상
+   · 한 줄에 하나씩, 가로 넘침 없음
+   · 발행 버튼은 화면 아래 엄지 자리로 고정
+   ============================================================ */
 @media(max-width:768px){
-  .mtabs{display:flex;position:sticky;top:0;z-index:60;gap:6px;padding:5px 8px;background:#fff;border-bottom:1px solid #ded9cd;box-shadow:0 2px 10px rgba(27,42,74,.06)}
-  .mtab{flex:1;height:34px;border:1px solid var(--line);background:#fbfaf7;color:#5b6270;border-radius:9px;font-family:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.02em;cursor:pointer}
-  .mtab.on{background:var(--navy);border-color:var(--navy);color:#fff}
+  /* ---- 상단: 입력 ↔ 미리보기 탭 ---- */
+  .mtabs{display:flex;position:sticky;top:0;z-index:60;gap:6px;padding:6px 8px;padding-top:calc(6px + env(safe-area-inset-top,0px));background:rgba(255,255,255,.98);border-bottom:1px solid #ded9cd;box-shadow:0 2px 10px rgba(27,42,74,.06)}
+  .mtab{flex:1;min-height:48px;padding:0 6px;border:1px solid var(--line);background:#fbfaf7;color:#5b6270;border-radius:12px;font-family:inherit;font-size:13.5px;font-weight:800;letter-spacing:-.02em;cursor:pointer}
+  .mtab.on{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:0 4px 12px rgba(27,42,74,.22)}
   .app[data-mtab="input"] .stage{display:none}
   .app[data-mtab="preview"] .panel{display:none}
+
+  /* ---- 좌측 패널 → 위에서 아래로 한 줄 ---- */
   .panel{height:auto}
-  .panel-head{padding:12px 14px 11px}
-  .panel-head h1{margin:7px 0 2px;font-size:18px}
-  .panel-head .sub{font-size:10.5px}
-  .today-bar{margin-top:9px}
+  .panel-head{padding:12px 14px 13px}
+  .panel-head h1{margin:6px 0 2px;font-size:19px}
+  .panel-head .sub{font-size:11.5px;line-height:1.55}
+  .today-bar{margin-top:10px;gap:8px}
+  .today-bar label{font-size:12.5px}
+  .today-bar input[type=date]{font-size:16px;min-height:42px;padding:6px 10px;border-radius:10px}
+  .sent-count{margin-left:0;font-size:12px;padding:6px 12px}
   .panel-body{padding:10px 12px 34px}
-  .stu-list{max-height:184px}
-  .stage{padding:0 10px 40px;height:auto;overflow:visible}
+
+  /* ---- 대기함 · 반 숙제 일괄 ---- */
+  .cloud-bar{gap:8px;margin-bottom:10px}
+  .cloud-btn{min-height:48px;font-size:12.5px;padding:8px 6px;border-radius:12px;white-space:normal;line-height:1.35}
+  .hw-bulk>summary{min-height:48px;font-size:13.5px;padding:0 12px}
+  .hb-body{padding:0 12px 12px}
+  .hb-row{gap:8px}
+  .hb-row select{min-height:44px;font-size:16px;padding:8px 10px}
+  .hb-text{font-size:16px;min-height:190px;line-height:1.65;padding:10px 11px}
+  .hb-actions{gap:6px;margin-top:8px}
+  .hb-actions button{min-height:46px;font-size:12.5px;padding:8px 8px;flex:1 1 46%}
+  .hb-actions button.primary{flex:1 1 100%;min-height:48px;font-size:13.5px}
+
+  /* ---- 반 탭: 한 줄 가로 스크롤 (잘리지 않게) ---- */
+  .tabs{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:6px;margin:0 -12px 8px;padding:2px 12px 4px;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-snap-type:x proximity}
+  .tabs::-webkit-scrollbar{display:none;height:0}
+  .tab{flex:0 0 auto;min-height:44px;padding:0 14px;font-size:13px;border-radius:999px;display:inline-flex;align-items:center;gap:0;scroll-snap-align:center}
+  .tab b{margin-left:6px;font-size:11px}
+
+  /* ---- 학생 명렬표 ---- */
+  .search{min-height:46px;font-size:16px;padding:10px 13px;border-radius:12px}
+  .stu-list{max-height:264px}
+  .stu{min-height:52px;padding:9px 12px;gap:9px}
+  .stu .seq{flex-basis:22px;font-size:11px}
+  .stu .who b{font-size:15px}
+  .stu .who em{font-size:11.5px}
+  .stu .grp{font-size:10.5px;padding:3px 6px}
+  .list-empty{font-size:13px;padding:22px 10px}
+
+  /* ---- 입력칸: 16px · 44px 이상 ---- */
+  .editor{margin-top:14px;padding-top:14px}
+  .ed-head{gap:8px;margin-bottom:12px}
+  .ed-head .nm{font-size:18px}
+  .ed-head .nm small{font-size:11.5px}
+  .sent-btn{min-height:42px;padding:0 14px;font-size:12.5px;border-radius:999px}
+  .field{margin-bottom:14px}
+  .field>label,.flabel{font-size:11.5px;margin-bottom:6px}
+  input[type=text],input[type=number],select,textarea{font-size:16px;padding:10px 12px;min-height:46px;border-radius:11px}
+  textarea{min-height:88px}
+  .grid2{grid-template-columns:1fr;gap:12px}
+  .statuses{gap:8px}
+  .st-btn{min-height:44px;padding:0 14px;font-size:13px;border-radius:999px}
+  .class-type{grid-template-columns:1fr;gap:8px;margin:4px 0 6px}
+  .ct-btn{min-height:54px;padding:9px 11px}
+  .ct-btn .ct-txt b{font-size:13px}
+  .ct-btn .ct-txt em{font-size:10.5px}
+  .ct-note{font-size:11.5px}
+  .ct-fill button{min-height:42px;font-size:12px;padding:0 10px}
+  .quick{gap:6px;margin:6px 0 10px}
+  .quick button{min-height:42px;padding:0 12px;font-size:12.5px}
+  .tpl{gap:6px;margin-bottom:8px}
+  .tpl button{min-height:42px;padding:0 12px;font-size:12.5px}
+  .add{min-height:46px;font-size:13px}
+  .row{gap:8px;margin-bottom:8px}
+  .row .del{flex:0 0 44px;height:46px;font-size:15px;border-radius:10px}
+  .row-cap{gap:6px}
+  .row-cap input:first-child{flex:0 0 50%}
+  .hw-row{gap:8px;margin-bottom:8px;align-items:flex-start}
+  .hw-row input[type=checkbox]{width:24px;height:24px;margin-top:10px}
+  .hw-row textarea{min-height:44px}
+  .test-grid{grid-template-columns:minmax(0,1fr) 44px 44px 52px 40px;gap:5px}
+  .test-grid input{font-size:15px;min-height:44px;padding:4px 3px}
+  .test-grid .test-headcell{font-size:10px}
+  .count-pill{font-size:11px;padding:2px 8px}
+  .muted{font-size:11.5px}
+  .ed-foot{margin-top:10px}
+  .ed-foot button{min-height:44px;padding:0 10px;font-size:12.5px}
+
+  /* ---- 교재 설정 ---- */
+  .book-set summary{min-height:46px;padding:0 12px;font-size:12.5px}
+  .book-set .bs-help{padding:0 12px 8px;font-size:11px}
+  .book-set summary .bs-sum{font-size:11px}
+  .bs-row{padding:0 12px 10px}
+  .bs-row .bs-lab{font-size:11px}
+  .bs-row input[type=text]{font-size:16px;min-height:46px;padding:9px 11px}
+  .bs-chips{gap:6px;margin-top:6px}
+  .bs-chips button{min-height:40px;padding:0 12px;font-size:12px;border-radius:999px}
+  .bs-apply{min-height:46px;font-size:12.5px}
+
+  /* ---- 단어 시험지 사진 ---- */
+  .photo-add{min-height:56px;font-size:14px;padding:10px;border-radius:12px}
+  .photo-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+  .photo-thumb .del{width:32px;height:32px;font-size:14px;top:4px;right:4px;box-shadow:0 2px 6px rgba(19,31,56,.35)}
+  .photo-bar{font-size:11.5px;line-height:1.55;margin-top:7px}
+
+  /* ---- 우측 무대: 아래 고정 실행 바 ---- */
+  .stage{padding:0 10px calc(152px + env(safe-area-inset-bottom,0px));height:auto;overflow:visible}
   .stage-inner{max-width:100%}
-  .toolbar{top:44px;padding:8px 0;gap:6px}
-  .btn{padding:8px 5px;font-size:11.5px}
+  .toolbar{position:fixed;left:0;right:0;bottom:0;z-index:70;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.985);border-top:1px solid #ded9cd;box-shadow:0 -8px 24px rgba(27,42,74,.13)}
+  .btn{min-height:46px;padding:0 4px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:11px;display:flex;align-items:center;justify-content:center;gap:2px}
+  .btn-primary{grid-column:1 / -1;min-height:52px;font-size:15px;font-weight:800}
+  .btn-key{font-size:10.5px}
   .lbl-full{display:none}
   .lbl-m{display:inline}
+  .pub-bar{margin:10px 0 4px;gap:7px;padding:10px 11px}
+  .pub-bar code{flex:1 1 100%;font-size:12px;padding:6px 8px}
+  .pub-bar button,.pub-bar a{min-height:40px;padding:0 12px;font-size:12px;display:inline-flex;align-items:center}
   .preview-frame{border-radius:16px}
-  .report{font-size:15px}
-  input[type=text],input[type=number],select,textarea{font-size:14px}
-  .test-grid{grid-template-columns:minmax(0,1fr) 36px 36px 44px 22px}
-  .tile-row{grid-template-columns:52px 40px 1fr 56px 22px}
-  .photo-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .report{font-size:15.5px}
+  .report .hero-title{font-size:23px}
+  .hint{font-size:11.5px;line-height:1.65;padding-bottom:10px}
+
+  /* ---- 창 · 안내 화면 ---- */
   .modal{padding:10px}
-  .modal-card{padding:16px 15px;max-height:92vh}
-  .hint{font-size:10.5px}
+  .modal-card{padding:18px 16px;max-height:92vh;border-radius:16px}
+  .modal-card h3{font-size:18px}
+  .modal-card p,.modal-card ol{font-size:13px}
+  .modal-card input[type=password]{font-size:16px;min-height:48px;padding:11px 12px}
+  .modal-actions{gap:8px;margin-top:12px}
+  .modal-actions button,.modal-actions .save{min-height:48px;font-size:13px}
+  .toast{font-size:13px;padding:11px 16px;bottom:calc(136px + env(safe-area-inset-bottom,0px))}
+
+  /* ---- 입반 테스트 기록 ---- */
+  .dv-close{width:44px;height:44px;font-size:16px}
+  .dv-head{padding:16px 16px 14px}
+  .dv-head h2{font-size:20px}
+  .dv-tools{padding:10px 12px 4px;gap:8px}
+  .dv-search{min-height:46px;font-size:16px;padding:10px 12px}
+  .dv-btn{min-height:46px;padding:0 12px;font-size:12.5px}
+  .dv-list{padding:8px 12px 6px;gap:10px}
+  .dv-item{padding:12px;gap:10px}
+  .dv-name{font-size:16px}
+  .dv-meta{font-size:12.5px}
+  .dv-scores{font-size:11.5px;line-height:1.5}
+  .dv-open{min-height:40px;display:inline-flex;align-items:center;padding:0 12px;font-size:12px}
+  .dv-setup{padding:12px 16px 4px;font-size:13px}
+  .dv-foot{font-size:11.5px}
+
+  /* ---- 열쇠 잠금 화면 ---- */
+  .gate{padding:16px;padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+  .gate-card{padding:24px 18px 18px;border-radius:20px}
+  .gate-card h1{font-size:20px}
+  .gate-sub{font-size:13px;line-height:1.65}
+  .gate-input{font-size:16px;min-height:50px;padding:12px}
+  .gate-save{min-height:52px;font-size:15px}
+  .gate-help ol{font-size:12px;line-height:1.7}
+  .gate-help summary{min-height:44px;font-size:12.5px}
+  .gate-foot{font-size:11px}
 }
 @media(max-width:1080px){
   .app{display:block}
   .panel{position:static;width:100%;height:auto;border-right:0;border-bottom:1px solid #ded9cd}
   .panel-body{overflow:visible;max-height:none}
   .stage{height:auto}
+}
+@media(max-width:400px){
+  .mtab{font-size:12.5px;min-height:46px}
+  .btn{font-size:10.5px}
+  .btn-primary{font-size:14px}
+  .test-grid{grid-template-columns:minmax(0,1fr) 40px 40px 46px 38px}
+  .report .hero{padding:22px 16px 38px}
+  .report .content{padding:14px 12px 0}
+  .report .student{margin:-24px 12px 0}
 }
 </style>
 </head>
@@ -543,9 +692,9 @@ body.locked .gate{display:flex}
       <div class="toolbar">
         <button class="btn btn-primary btn-wide" id="btnPublish">🔗 짧은 웹링크 바로 발행 &amp; 복사</button>
         <button class="btn" id="btnSms">📱 <span class="lbl-full">문자 앱 열기</span><span class="lbl-m">문자</span></button>
-        <button class="btn" id="btnPng">📸 <span class="lbl-full">이미지로 저장 (카톡 발송용 PNG)</span><span class="lbl-m">PNG 저장</span></button>
-        <button class="btn" id="btnText">📋 <span class="lbl-full">카톡/문자 텍스트 복사</span><span class="lbl-m">텍스트 복사</span></button>
-        <button class="btn" id="btnDiag">📋 <span class="lbl-full">입반 테스트 기록</span><span class="lbl-m">입반기록</span></button>
+        <button class="btn" id="btnPng">📸 <span class="lbl-full">이미지로 저장 (카톡 발송용 PNG)</span><span class="lbl-m">PNG</span></button>
+        <button class="btn" id="btnText">📋 <span class="lbl-full">카톡/문자 텍스트 복사</span><span class="lbl-m">복사</span></button>
+        <button class="btn" id="btnDiag">📋 <span class="lbl-full">입반 테스트 기록</span><span class="lbl-m">입반</span></button>
         <button class="btn btn-key" id="btnKey"><span class="key-dot" id="keyDot"></span><span id="keyLabel">🔑 열쇠 연결</span></button>
       </div>
       <div class="pub-bar" id="pubBar" hidden></div>
@@ -4134,6 +4283,13 @@ function setPath(obj,path,val){
 function init(){
   loadStore();
   document.getElementById("dateInput").value = ui.date;
+  /* 폰에서는 반 숙제 일괄 칸을 접은 채로 시작한다 (탭하면 펼쳐짐) */
+  try{
+    if(window.matchMedia && window.matchMedia("(max-width:768px)").matches){
+      var hbStart = document.getElementById("hwBulk");
+      if(hbStart) hbStart.open = false;
+    }
+  }catch(e){}
 
   document.getElementById("dateInput").addEventListener("change", function(e){
     if(entry && ui.name) putEntry(ui.date, ui.name, entry);
@@ -4151,6 +4307,8 @@ function init(){
     if(!b) return;
     ui.group = b.getAttribute("data-group");
     renderTabs(); renderList();
+    var on = document.querySelector("#tabs .tab.on");
+    if(on && on.scrollIntoView){ try{ on.scrollIntoView({block:"nearest", inline:"center"}); }catch(err){} }
   });
 
   document.getElementById("search").addEventListener("input", function(e){

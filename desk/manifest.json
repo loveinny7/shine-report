@@ -1,6 +1,7 @@
 {
-  "name": "샤인영어 일간 리포트",
-  "short_name": "샤인리포트",
+  "id": "/shine-report/desk/",
+  "name": "샤인영어 리포트 데스크",
+  "short_name": "샤인데스크",
   "description": "샤인영어(대구 수성구) 원장 전용 일간 리포트 데스크",
   "lang": "ko-KR",
   "dir": "ltr",

@@ -1,6 +1,6 @@
 /* 샤인영어 리포트 데스크 — 최소 서비스 워커 (network-first, 오프라인엔 캐시) */
-var CACHE = "shine-desk-v1";
-var SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
+var CACHE = "shine-desk-v2";
+var SHELL = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 
 self.addEventListener("install", function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(SHELL); }).then(function(){ return self.skipWaiting(); }));

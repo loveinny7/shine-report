@@ -108,9 +108,16 @@ table td.nm{font-weight:700;color:var(--navy)}
 .j-strong{background:#e8f3ea;color:var(--green)}
 .j-mid{background:#fbf3e2;color:#8a5a10}
 .j-weak{background:#fbebe7;color:var(--red)}
-.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}
-.scroll table{min-width:480px}
-.scroll.wide table{min-width:560px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -2px}
+.scroll table{min-width:0}
+table th,table td{padding:7px 5px}
+
+/* 서술형 목록 */
+.wrong .wn.ok{background:#e8f3ea;color:var(--green)}
+.wrong .wp.ok{color:var(--green)}
+.wans{font-size:13px;background:#f7f4ec;border-radius:9px;padding:8px 11px;margin-bottom:7px;color:#39415a;font-weight:600;line-height:1.45}
+.wfb{font-size:12.5px;color:#5f5a49;line-height:1.6}
+.wfb b{color:var(--navy);font-weight:800}
 
 /* ---------- 문항 칩 ---------- */
 .qrow{display:flex;align-items:center;gap:8px;margin-bottom:9px}
@@ -192,6 +199,7 @@ table td.nm{font-weight:700;color:var(--navy)}
   .hid .sc .num{font-size:46px}
   .grid4{grid-template-columns:repeat(4,1fr)}
   .duo{grid-template-columns:1fr 1fr;gap:20px;align-items:center}
+  table th,table td{padding:8px 6px}
   .card{padding:22px 22px}
   .steps{grid-template-columns:repeat(3,1fr)}
   .rc .cls{font-size:19px;padding-right:10px}
@@ -320,7 +328,7 @@ table td.nm{font-weight:700;color:var(--navy)}
     <div class="scroll">
       <table>
         <thead>
-          <tr><th>단원</th><th class="c">정답/문항</th><th class="c">점수</th><th class="c">정답률</th><th class="c">판정</th></tr>
+          <tr><th>단원</th><th class="c">정답</th><th class="c">점수</th><th class="c">정답률</th><th class="c">판정</th></tr>
         </thead>
         <tbody>
           <tr><td class="nm">어휘 (유의어·문맥·반의어·철자)</td><td class="c">4/4</td><td class="c">20/20</td><td class="c">100%</td><td class="c"><span class="tagjudge j-strong">강점</span></td></tr>
@@ -397,19 +405,35 @@ table td.nm{font-weight:700;color:var(--navy)}
 
   <section class="card">
     <div class="ct"><i></i><b>서술형 문항 분석</b><small>5문항 · 문항당 5점(부분 3점)</small></div>
-    <div class="scroll wide">
-      <table>
-        <thead>
-          <tr><th class="c">문항</th><th>유형</th><th>학생 답</th><th class="c">점수</th><th>피드백</th></tr>
-        </thead>
-        <tbody>
-          <tr><td class="c nm">13</td><td>어형 변화</td><td>She has two brothers.</td><td class="c">5/5</td><td>3인칭 단수 주어에 맞춰 have를 has로 바꾼 것이 정확합니다.</td></tr>
-          <tr><td class="c nm">14</td><td>어순 배열</td><td>This is my sister.</td><td class="c">5/5</td><td>주어·동사·보어 어순이 정확하고 대문자·마침표도 바르게 썼습니다.</td></tr>
-          <tr><td class="c nm">15</td><td>조건 영작</td><td>I get up at 7 every morning.</td><td class="c">5/5</td><td>뜻이 정확합니다. 숫자 7은 <b>seven</b>으로 쓰는 습관만 가볍게 들이면 좋겠습니다.</td></tr>
-          <tr><td class="c nm">16</td><td>부정문 전환</td><td>He doesn't plays the piano.</td><td class="c">3/5</td><td>doesn't로 전환한 판단은 맞았고, 조동사 뒤 동사원형만 보완하면 됩니다.</td></tr>
-          <tr><td class="c nm">17</td><td>의문문 전환</td><td>Are you hungry?</td><td class="c">5/5</td><td>be동사를 주어 앞으로 옮긴 어순이 정확합니다.</td></tr>
-        </tbody>
-      </table>
+
+    <div class="wrong">
+      <div class="wh"><span class="wn ok">13</span><span class="wt">어형 변화</span><span class="wp ok">5 / 5</span></div>
+      <div class="wans">She has two brothers.</div>
+      <div class="wfb">3인칭 단수 주어에 맞춰 have를 <b>has</b>로 바꾸어 쓴 것이 정확합니다.</div>
+    </div>
+
+    <div class="wrong">
+      <div class="wh"><span class="wn ok">14</span><span class="wt">어순 배열</span><span class="wp ok">5 / 5</span></div>
+      <div class="wans">This is my sister.</div>
+      <div class="wfb">주어·동사·보어 어순이 정확하고, 대문자와 마침표도 바르게 썼습니다.</div>
+    </div>
+
+    <div class="wrong">
+      <div class="wh"><span class="wn ok">15</span><span class="wt">조건 영작</span><span class="wp ok">5 / 5</span></div>
+      <div class="wans">I get up at 7 every morning.</div>
+      <div class="wfb">우리말의 뜻을 정확히 옮겼습니다. 숫자 <b>7</b>은 <b>seven</b>으로 쓰는 습관만 가볍게 들이면 좋겠습니다.</div>
+    </div>
+
+    <div class="wrong">
+      <div class="wh"><span class="wn">16</span><span class="wt">부정문 전환</span><span class="wp part">부분점수 3 / 5</span></div>
+      <div class="wans">He doesn't plays the piano.</div>
+      <div class="wfb">doesn't로 전환한 판단은 맞았고, 조동사 뒤를 동사원형 <b>play</b>로 만드는 것만 보완하면 됩니다.</div>
+    </div>
+
+    <div class="wrong">
+      <div class="wh"><span class="wn ok">17</span><span class="wt">의문문 전환</span><span class="wp ok">5 / 5</span></div>
+      <div class="wans">Are you hungry?</div>
+      <div class="wfb">be동사를 주어 앞으로 옮긴 어순이 정확합니다.</div>
     </div>
   </section>
 

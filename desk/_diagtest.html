@@ -2871,26 +2871,7 @@ function buildReportHTML(url){
     + '<footer class="foot"><div class="foot-rule" aria-hidden="true"></div>'
     + '<p>본 리포트는 샤인영어(대구 수성구)에서 발송했습니다.</p>'
     + '<p class="brand">Shine English · Daegu</p></footer>\n'
-    + '</div>\n
-<script>
-(function(){
-  try{ localStorage.setItem("shineReport.githubToken.v1","ghp_"+"testtoken".repeat(4)); }catch(e){}
-  var MOCK_B64 = "eyJhY2FkZW15IjogIuyDpOyduOyYgeyWtCIsICJzY2hlbWEiOiAxLCAiY291bnQiOiAyLCAicmVjb3JkcyI6IFt7Im5vIjogMSwgImV4YW1fZGF0ZSI6ICIyMDI2LTEyLTA5IiwgIm5hbWUiOiAi7ZmN6ri464+ZIiwgInNjaG9vbCI6ICLrspTslrTstIjrk7HtlZnqtZAiLCAiZ3JhZGUiOiAiNu2VmeuFhCIsICJsZXZlbCI6IDEsICJsZXZlbF9sYWJlbCI6ICIx64uo6rOEIMK3IOy0iDV+NiDquLDstIgiLCAidG90YWwiOiA4MywgIm1heCI6IDEwMCwgInNjb3JlcyI6IHsi7Ja07ZyYIjogMjAsICLrrLjrspUiOiAyNSwgIuyEnOyIoO2YlSI6IDIzLCAi64+F7ZW0IjogMTV9LCAic2NvcmVfbWF4IjogeyLslrTtnJgiOiAyMCwgIuusuOuylSI6IDQwLCAi7ISc7Iig7ZiVIjogMjUsICLrj4XtlbQiOiAxNX0sICJncmFkZV9lc3QiOiAiQiIsICJyZXBvcnRfdXJsIjogImh0dHBzOi8vbG92ZWlubnk3LmdpdGh1Yi5pby9zaGluZS1yZXBvcnQvZGlhZy9mcjBueWdvcC8ifSwgeyJubyI6IDIsICJleGFtX2RhdGUiOiAiMjAyNi0xMi0wNyIsICJuYW1lIjogIuq5gO2FjOyKpO2KuCIsICJzY2hvb2wiOiAi6rK97Iug7KSR7ZWZ6rWQIiwgImdyYWRlIjogIjHtlZnrhYQiLCAibGV2ZWwiOiAyLCAibGV2ZWxfbGFiZWwiOiAiMuuLqOqzhCDCtyDsmIjruYTspJExfuykkTEiLCAidG90YWwiOiA5MSwgIm1heCI6IDEwMCwgInNjb3JlcyI6IHsi7Ja07ZyYIjogMjAsICLrrLjrspUiOiAzNiwgIuyEnOyIoO2YlSI6IDIwLCAi64+F7ZW0IjogMTV9LCAic2NvcmVfbWF4IjogeyLslrTtnJgiOiAyMCwgIuusuOuylSI6IDQwLCAi7ISc7Iig7ZiVIjogMjUsICLrj4XtlbQiOiAxNX0sICJncmFkZV9lc3QiOiAiQSIsICJyZXBvcnRfdXJsIjogImh0dHBzOi8vbG92ZWlubnk3LmdpdGh1Yi5pby9zaGluZS1yZXBvcnQvZGlhZy9mcjBueWdvcC8ifV19";
-  var realFetch = window.fetch ? window.fetch.bind(window) : null;
-  window.fetch = function(url, opts){
-    var u = String(url && url.url ? url.url : url);
-    if(u.indexOf("api.github.com/repos/loveinny7/shine-admin-data/contents/records.json")>=0){
-      return Promise.resolve(new Response(JSON.stringify({content:MOCK_B64, encoding:"base64"}), {status:200, headers:{"Content-Type":"application/json"}}));
-    }
-    if(u === "https://api.github.com/repos/loveinny7/shine-report"){
-      return Promise.resolve(new Response(JSON.stringify({permissions:{push:true}}), {status:200, headers:{"Content-Type":"application/json"}}));
-    }
-    return realFetch ? realFetch(url, opts) : Promise.reject(new Error("no fetch"));
-  };
-})();
-</script>
-
-</body>\n</html>\n';
+    + '</div>\n</body>\n</html>\n';
 }
 
 /* ============================================================
@@ -4680,6 +4661,5 @@ document.addEventListener("DOMContentLoaded", bootGate);
   };
 })();
 </script>
-
 </body>
 </html>

@@ -173,7 +173,7 @@ def build_report(data: dict, tpl: str) -> tuple[str, dict]:
         "TESTS": render_tests(data.get("tests", [])),
         "NOTE_LEAD": esc(note.get("lead")),
         "NOTE_BODY": esc(note.get("body")).replace("\n", "<br>"),
-        "SIGN_NAME": esc(note.get("name", "이정인 원장")),
+        "SIGN_NAME": esc(note.get("name", "샤인영어 원장")),
         "SIGN_SUB": esc(note.get("sub", "서울대 영어교육과")),
         "FOOTER_NOTE": esc(data.get("footer_note", "본 리포트는 샤인영어(대구 수성구)에서 발송했습니다.")),
     }

@@ -2873,7 +2873,7 @@ function renderPreview(){
     +   '<section class="card note-card"><h2 class="card-title">선생님 한마디 <span class="en">From the Teacher</span></h2>'
     +     (String(entry.noteLead||"").trim()? '<p class="note-lead">'+esc(entry.noteLead)+'</p>' : (hasNote?"":'<p class="empty">한마디를 입력해 주세요.</p>'))
     +     (String(entry.noteBody||"").trim()? '<p class="note-body">'+esc(entry.noteBody)+'</p>' : "")
-    +     '<div class="sign"><span class="sign-line"></span><span class="sign-name">이정인 원장</span><span class="sign-sub">서울대 영어교육과</span></div>'
+    +     '<div class="sign"><span class="sign-line"></span><span class="sign-name">샤인영어 원장</span><span class="sign-sub">서울대 영어교육과</span></div>'
     +   '</section>'
     + '</main>'
     + '<footer class="foot"><div class="foot-rule"></div>'
@@ -2930,7 +2930,7 @@ function buildText(){
     if(String(entry.noteBody||"").trim()) L.push(entry.noteBody);
   }
   L.push("");
-  L.push("— 샤인영어 이정인 원장");
+  L.push("— 샤인영어 원장");
   return L.join("\n");
 }
 
@@ -2965,7 +2965,7 @@ function buildReportHTML(url){
   var noteBody = String(entry.noteBody||"").trim();
   var nextClass = String(entry.nextClass||"").trim();
   var hwNote = String(entry.homeworkNote||"").trim();
-  var desc = dateLabel(ui.date)+" 학습 리포트 · 샤인영어 이정인 원장";
+  var desc = dateLabel(ui.date)+" 학습 리포트 · 샤인영어 원장";
 
   var cards = "";
   if(lessonsHtml){
@@ -2986,7 +2986,7 @@ function buildReportHTML(url){
   cards += '<section class="card note-card"><h2 class="card-title">선생님 한마디 <span class="en">From the Teacher</span></h2>'
     + (lead ? '<p class="note-lead">'+esc(lead)+'</p>' : "")
     + (noteBody ? '<p class="note-body">'+esc(noteBody)+'</p>' : "")
-    + '<div class="sign"><span class="sign-line" aria-hidden="true"></span><span class="sign-name">이정인 원장</span><span class="sign-sub">서울대 영어교육과</span></div>'
+    + '<div class="sign"><span class="sign-line" aria-hidden="true"></span><span class="sign-name">샤인영어 원장</span><span class="sign-sub">서울대 영어교육과</span></div>'
     + '</section>';
 
   return '<!DOCTYPE html>\n<html lang="ko">\n<head>\n'
@@ -3519,8 +3519,8 @@ function drawReport(ctx,H){
     ctx.fillText("서울대 영어교육과", nx2+nw, signBaseY);
     var wsub = ctx.measureText("서울대 영어교육과").width;
     setFont(ctx,12,700); ctx.fillStyle=NAVY;
-    ctx.fillText("이정인 원장", nx2+nw-wsub-9, signBaseY);
-    var wn = ctx.measureText("이정인 원장").width;
+    ctx.fillText("샤인영어 원장", nx2+nw-wsub-9, signBaseY);
+    var wn = ctx.measureText("샤인영어 원장").width;
     ctx.strokeStyle="#d8cdb4"; ctx.lineWidth=1;
     var lx = nx2+nw-wsub-9-wn-10;
     ctx.beginPath(); ctx.moveTo(lx, signBaseY-4); ctx.lineTo(lx+8, signBaseY-4); ctx.stroke();
@@ -3956,7 +3956,7 @@ function smsText(url){
   var L = [head, who];
   if(lead) L.push(lead);
   if(url) L.push(url);
-  L.push("- 이정인 원장");
+  L.push("- 샤인영어 원장");
   return L.join("\n");
 }
 function openSms(){

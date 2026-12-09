@@ -306,6 +306,48 @@ textarea{resize:vertical;line-height:1.6;min-height:62px}
 .pub-bar a{color:#1b2a4a;background:var(--gold-soft);border-color:#e5d5ad}
 .pub-bar .muted{flex:1 1 200px}
 
+/* ---------------- 입반 테스트 기록 ---------------- */
+.diagview{position:fixed;inset:0;z-index:90;background:rgba(19,31,56,.55);display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;overflow:auto}
+.diagview[hidden]{display:none}
+body.locked .diagview{display:none!important}
+.dv-card{width:100%;max-width:780px;background:var(--cream);border-radius:20px;box-shadow:0 24px 60px rgba(19,31,56,.35);overflow:hidden}
+.dv-head{position:relative;background:linear-gradient(158deg,#26395f 0%,#1b2a4a 52%,#15223c 100%);color:#fff;padding:18px 20px 16px;display:flex;align-items:flex-start;gap:12px}
+.dv-kicker{margin:0;font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.dv-head h2{margin:6px 0 3px;font-size:19px;letter-spacing:-.03em}
+.dv-sub{margin:0;font-size:11.5px;color:rgba(255,255,255,.66)}
+.dv-close{margin-left:auto;flex:0 0 auto;width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;font-size:14px;cursor:pointer;font-family:inherit}
+.dv-tools{display:flex;gap:7px;padding:12px 16px 4px}
+.dv-search{flex:1 1 auto;min-width:0;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:13px;background:#fff;color:var(--ink);outline:none}
+.dv-search:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(200,162,82,.12)}
+.dv-btn{flex:0 0 auto;border:1px solid #d7d0c0;background:#fff;border-radius:10px;padding:9px 11px;font-size:12px;font-weight:700;color:#5b6270;cursor:pointer;font-family:inherit}
+.dv-list{padding:10px 16px 6px;display:grid;gap:9px}
+.dv-item{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow-soft)}
+.dv-date{flex:0 0 54px;text-align:center;border-right:1px solid var(--line);padding-right:10px}
+.dv-date b{display:block;font-size:16px;color:var(--navy);letter-spacing:-.03em;line-height:1.2}
+.dv-date span{display:block;font-size:10px;color:var(--muted);margin-top:2px}
+.dv-main{flex:1 1 auto;min-width:0}
+.dv-name{margin:0;font-size:15px;font-weight:800;color:var(--navy);letter-spacing:-.02em}
+.dv-lv{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:var(--gold-soft);color:var(--gold-strong);font-size:10.5px;font-weight:800;vertical-align:2px}
+.dv-meta{margin:3px 0 0;font-size:12px;color:#4c5464;font-weight:600}
+.dv-scores{margin:3px 0 0;font-size:11px;color:var(--muted)}
+.dv-open{flex:0 0 auto;border:1px solid #e5d5ad;background:var(--gold-soft);color:#6b5320;border-radius:9px;padding:8px 10px;font-size:11.5px;font-weight:800;text-decoration:none;white-space:nowrap}
+.dv-setup{padding:14px 18px 4px;font-size:12.5px;color:#3c4453;line-height:1.72}
+.dv-setup p{margin:0 0 7px}
+.dv-setup ol{margin:6px 0 8px;padding-left:18px}
+.dv-setup li{margin-bottom:5px}
+.dv-setup code{background:#fff;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:11.5px}
+.dv-link{color:var(--gold-strong);font-weight:700;text-decoration:underline}
+.dv-note{font-size:11.5px;color:var(--muted)}
+.dv-empty{padding:26px 16px;text-align:center;color:#9a9382;font-size:12.5px}
+.dv-foot{margin:0;padding:6px 16px 16px;font-size:11px;color:var(--muted);text-align:center}
+@media(max-width:620px){
+  .diagview{padding:0}
+  .dv-card{border-radius:0;min-height:100vh;max-width:none}
+  .dv-item{flex-wrap:wrap;gap:9px}
+  .dv-date{flex:0 0 46px}
+  .dv-open{margin-left:auto}
+}
+
 .modal{position:fixed;inset:0;background:rgba(19,31,56,.5);display:flex;align-items:center;justify-content:center;padding:20px;z-index:80}
 .modal[hidden]{display:none}
 .modal-card{width:100%;max-width:440px;background:#fff;border-radius:18px;box-shadow:0 24px 60px rgba(19,31,56,.35);padding:20px 20px 18px;max-height:90vh;overflow:auto}
@@ -503,6 +545,7 @@ body.locked .gate{display:flex}
         <button class="btn" id="btnSms">📱 <span class="lbl-full">문자 앱 열기</span><span class="lbl-m">문자</span></button>
         <button class="btn" id="btnPng">📸 <span class="lbl-full">이미지로 저장 (카톡 발송용 PNG)</span><span class="lbl-m">PNG 저장</span></button>
         <button class="btn" id="btnText">📋 <span class="lbl-full">카톡/문자 텍스트 복사</span><span class="lbl-m">텍스트 복사</span></button>
+        <button class="btn" id="btnDiag">📋 <span class="lbl-full">입반 테스트 기록</span><span class="lbl-m">입반기록</span></button>
         <button class="btn btn-key" id="btnKey"><span class="key-dot" id="keyDot"></span><span id="keyLabel">🔑 열쇠 연결</span></button>
       </div>
       <div class="pub-bar" id="pubBar" hidden></div>
@@ -510,6 +553,25 @@ body.locked .gate{display:flex}
       <p class="hint">학생을 고르고 내용을 채우면 미리보기 카드가 바로 바뀝니다.<br>🔗 <b>짧은 주소</b>가 발행되면 📱 문자 앱 열기로 문구·링크가 채워진 채 문자를 보낼 수 있습니다.<br>📷 시험지 사진은 자동 압축되어 리포트에 함께 실립니다.</p>
     </div>
   </main>
+</div>
+
+<div class="diagview" id="diagView" hidden>
+  <div class="dv-card" role="dialog" aria-modal="true" aria-labelledby="dvTitle">
+    <header class="dv-head">
+      <div>
+        <p class="dv-kicker">Shine English · Admission Test</p>
+        <h2 id="dvTitle">📋 입반 테스트 기록</h2>
+        <p class="dv-sub" id="dvSub">불러오는 중…</p>
+      </div>
+      <button class="dv-close" id="dvClose" type="button" aria-label="닫기">✕</button>
+    </header>
+    <div class="dv-tools">
+      <input id="dvSearch" class="dv-search" type="text" placeholder="이름 · 학교 검색" autocomplete="off">
+      <button id="dvRefresh" class="dv-btn" type="button">↻ 새로고침</button>
+    </div>
+    <div id="dvBody"></div>
+    <p class="dv-foot" id="dvFoot"></p>
+  </div>
 </div>
 
 <div class="modal" id="keyModal" hidden>
@@ -4297,6 +4359,213 @@ function init(){
   var startName = (store.lastStudent && studentByName(store.lastStudent)) ? store.lastStudent : STUDENTS[0].name;
   selectStudent(startName);
 }
+/* ============================================================
+   8-C. 입반 테스트 기록 (비공개 저장소 · 읽기 전용)
+   ============================================================ */
+var DIAG = {
+  owner: "loveinny7",
+  repo: "shine-admin-data",
+  branch: "main",
+  path: "records.json",
+  cacheKey: "shineReport.diagRecords.v1",
+  records: [], savedAt: "", loaded: false, busy: false,
+  state: "idle", msg: "", query: ""
+};
+
+function diagCacheRead(){
+  try{
+    var raw = localStorage.getItem(DIAG.cacheKey);
+    if(!raw) return null;
+    var d = JSON.parse(raw);
+    return (d && Array.isArray(d.records)) ? d : null;
+  }catch(e){ return null; }
+}
+function diagCacheWrite(records){
+  try{ localStorage.setItem(DIAG.cacheKey, JSON.stringify({saved_at:new Date().toISOString(), records:records})); }catch(e){}
+}
+function diagHydrateCache(){
+  var c = diagCacheRead();
+  if(c && c.records.length){
+    DIAG.records = c.records; DIAG.savedAt = c.saved_at || ""; DIAG.loaded = true;
+  }
+}
+function diagApiUrl(){
+  return "https://api.github.com/repos/"+DIAG.owner+"/"+DIAG.repo+"/contents/"+encodeURIComponent(DIAG.path)
+    + "?ref="+encodeURIComponent(DIAG.branch)+"&t="+Date.now();
+}
+
+async function diagLoad(){
+  if(DIAG.busy) return;
+  DIAG.busy = true; DIAG.state = "loading"; DIAG.msg = "";
+  diagRender();
+  try{
+    var t = getToken();
+    if(!t){ DIAG.state = "nokey"; DIAG.msg = "열쇠가 연결되어 있지 않습니다."; return; }
+    var res = await fetch(diagApiUrl(), {headers: apiHeaders(t), cache: "no-store"});
+    if(res.status === 404){ DIAG.state = "norepo"; DIAG.msg = "비공개 저장소를 찾지 못했습니다."; return; }
+    if(res.status === 401 || res.status === 403){ DIAG.state = "denied"; DIAG.msg = "이 열쇠로는 비공개 저장소를 읽을 수 없습니다."; return; }
+    if(!res.ok){ DIAG.state = "neterr"; DIAG.msg = "기록을 불러오지 못했습니다 ("+res.status+")."; return; }
+    var body = await apiJson(res);
+    var data = null;
+    try{ data = body && body.content ? JSON.parse(unb64utf8(body.content)) : null; }catch(e){ data = null; }
+    if(!data || !Array.isArray(data.records)){ DIAG.state = "badfile"; DIAG.msg = "records.json 형식이 올바르지 않습니다."; return; }
+    DIAG.records = data.records;
+    DIAG.savedAt = new Date().toISOString();
+    DIAG.loaded = true; DIAG.state = "ok"; DIAG.msg = "";
+    diagCacheWrite(DIAG.records);
+  }catch(e){
+    DIAG.state = "neterr"; DIAG.msg = "인터넷 연결을 확인해 주세요.";
+  }finally{
+    DIAG.busy = false;
+    diagRender();
+  }
+}
+
+function diagSort(list){
+  return list.slice().sort(function(a,b){
+    var da = String((a&&a.exam_date)||""), db = String((b&&b.exam_date)||"");
+    if(da !== db) return da < db ? 1 : -1;
+    return (Number(b&&b.no)||0) - (Number(a&&a.no)||0);
+  });
+}
+function diagDateBits(iso){
+  var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso||""));
+  return m ? {md:m[2]+"."+m[3], y:m[1]} : {md:"—.—", y:""};
+}
+function diagShown(){
+  var q = String(DIAG.query||"").trim().toLowerCase();
+  var list = diagSort(DIAG.records);
+  if(!q) return list;
+  return list.filter(function(r){
+    var hay = [r.name, r.school, r.grade, r.level_label, r.grade_est].join(" ").toLowerCase();
+    return hay.indexOf(q) >= 0;
+  });
+}
+function diagItemHTML(r){
+  r = r || {};
+  var d = diagDateBits(r.exam_date);
+  var s = r.scores || {}, mx = r.score_max || {};
+  var order = ["어휘","문법","서술형","독해"];
+  var keys = Object.keys(s).sort(function(a,b){
+    var ia = order.indexOf(a), ib = order.indexOf(b);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+  });
+  var parts = keys.map(function(k){ return esc(k)+" "+esc(s[k])+(mx[k] != null ? "/"+esc(mx[k]) : ""); }).join(" · ");
+  var lvFull = r.level_label ? String(r.level_label) : (r.level != null ? r.level+"단계" : "");
+  var lvShort = lvFull.split("·")[0].trim();
+  var meta = [];
+  if(r.school) meta.push(esc(r.school));
+  if(r.grade) meta.push(esc(r.grade));
+  if(r.total != null) meta.push("<b>"+esc(r.total)+(r.max != null ? "/"+esc(r.max) : "")+"점</b>");
+  if(r.grade_est) meta.push("예상 "+esc(r.grade_est));
+  var url = /^https?:\/\//i.test(String(r.report_url||"")) ? String(r.report_url) : "";
+  return '<article class="dv-item">'
+    + '<div class="dv-date"><b>'+esc(d.md)+'</b><span>'+esc(d.y)+'</span></div>'
+    + '<div class="dv-main">'
+    +   '<p class="dv-name">'+esc(r.name || "이름 없음")
+    +     (lvShort ? '<span class="dv-lv" title="'+esc(lvFull)+'">'+esc(lvShort)+'</span>' : '')+'</p>'
+    +   '<p class="dv-meta">'+meta.join(" · ")+'</p>'
+    +   (parts ? '<p class="dv-scores">'+parts+'</p>' : '')
+    + '</div>'
+    + (url ? '<a class="dv-open" href="'+esc(url)+'" target="_blank" rel="noopener">결과 보기</a>' : '')
+    + '</article>';
+}
+function diagSetupHTML(){
+  var head;
+  if(DIAG.state === "denied"){
+    head = '<p><b>이 열쇠로는 비공개 저장소를 읽을 수 없습니다.</b></p>'
+         + '<p>🔑 열쇠를 다시 연결하거나, 아래 2번에서 이 저장소 접근을 함께 허용해 주세요.</p>';
+  }else if(DIAG.state === "neterr"){
+    head = '<p><b>' + esc(DIAG.msg || "기록을 불러오지 못했습니다.") + '</b></p>'
+         + '<p>인터넷 연결을 확인하고 ↻ 새로고침을 눌러 주세요.</p>';
+  }else if(DIAG.state === "badfile"){
+    head = '<p><b>records.json 형식이 올바르지 않습니다.</b> 저장소의 파일을 확인해 주세요.</p>';
+  }else if(DIAG.state === "nokey"){
+    head = '<p><b>🔑 열쇠가 연결되어 있지 않습니다.</b></p><p>오른쪽 위 <b>🔑 열쇠 연결</b>을 먼저 해 주세요.</p>';
+  }else{
+    head = '<p><b>비공개 저장소가 아직 연결되지 않았습니다.</b></p>'
+         + '<p>입반 기록에는 학생 이름·학교·점수가 담기므로 공개 사이트에는 두지 않고, 원장님 GitHub 계정의 <b>비공개 저장소</b>에만 보관합니다.</p>';
+  }
+  return '<div class="dv-setup">' + head
+    + '<ol>'
+    + '<li><a class="dv-link" href="https://github.com/new?name=shine-admin-data&amp;visibility=private" target="_blank" rel="noopener">비공개 저장소 만들기</a> — 이름 <code>shine-admin-data</code>, <b>Private</b> 선택</li>'
+    + '<li><a class="dv-link" href="https://github.com/apps/pickle/installations/new" target="_blank" rel="noopener">Pickle 저장소 접근</a>에서 이 저장소도 함께 선택 (새 기록을 자동으로 채우는 데 필요합니다)</li>'
+    + '<li>여기로 돌아와 <b>↻ 새로고침</b></li>'
+    + '</ol>'
+    + '<p class="dv-note">준비가 끝나면 지금까지의 입반 기록을 옮겨 두고, 이 화면에서 응시일·점수·결과 링크를 바로 확인하실 수 있습니다.</p>'
+    + '</div>';
+}
+function diagStamp(iso){
+  if(!iso) return "";
+  var d = new Date(iso);
+  if(isNaN(d.getTime())) return "";
+  function p(n){ return (n<10?"0":"")+n; }
+  return p(d.getHours())+":"+p(d.getMinutes());
+}
+function diagRender(){
+  var body = document.getElementById("dvBody");
+  if(!body) return;
+  var sub = document.getElementById("dvSub");
+  var foot = document.getElementById("dvFoot");
+  var list = diagShown();
+  var html = "";
+
+  if(DIAG.state === "loading" && !DIAG.records.length){
+    html = '<div class="dv-empty">불러오는 중…</div>';
+  }else if(!DIAG.records.length){
+    html = diagSetupHTML();
+  }else{
+    if(DIAG.state && DIAG.state !== "ok"){
+      html += '<div class="dv-empty" style="padding:8px 0 0;text-align:left">'+esc(DIAG.msg || "기록을 새로 받지 못했습니다.")
+            + ' 마지막으로 불러온 기록을 보여드립니다.</div>';
+    }
+    if(!list.length){
+      html += '<div class="dv-empty">「'+esc(DIAG.query)+'」에 해당하는 기록이 없습니다.</div>';
+    }else{
+      html += list.map(diagItemHTML).join("");
+    }
+  }
+  body.innerHTML = html;
+
+  if(sub){
+    if(DIAG.state === "loading") sub.textContent = "불러오는 중…";
+    else if(DIAG.records.length) sub.textContent = "응시일 최신순 · 총 "+DIAG.records.length+"건";
+    else sub.textContent = "아직 불러온 기록이 없습니다";
+  }
+  if(foot){
+    foot.textContent = "기록은 원장님 계정의 비공개 저장소(shine-admin-data)에만 보관됩니다"
+      + (diagStamp(DIAG.savedAt) ? " · 마지막 확인 "+diagStamp(DIAG.savedAt) : "");
+  }
+}
+function diagOpen(){
+  var v = document.getElementById("diagView");
+  if(!v) return;
+  v.hidden = false;
+  if(!DIAG.records.length || DIAG.state !== "ok") diagLoad();
+  else diagRender();
+}
+function diagClose(){
+  var v = document.getElementById("diagView");
+  if(v) v.hidden = true;
+}
+document.addEventListener("DOMContentLoaded", function(){
+  diagHydrateCache();
+  var b = document.getElementById("btnDiag");
+  if(b) b.addEventListener("click", diagOpen);
+  var c = document.getElementById("dvClose");
+  if(c) c.addEventListener("click", diagClose);
+  var r = document.getElementById("dvRefresh");
+  if(r) r.addEventListener("click", function(){ DIAG.loaded = false; diagLoad(); });
+  var s = document.getElementById("dvSearch");
+  if(s) s.addEventListener("input", function(){ DIAG.query = s.value || ""; diagRender(); });
+  var v = document.getElementById("diagView");
+  if(v) v.addEventListener("click", function(e){ if(e.target === v) diagClose(); });
+  document.addEventListener("keydown", function(e){
+    var el = document.getElementById("diagView");
+    if(e.key === "Escape" && el && !el.hidden) diagClose();
+  });
+});
+
 /* ============================================================
    9. 열쇠 잠금 화면 (열쇠 검증 전에는 명렬표·입력 화면을 열지 않는다)
    ============================================================ */

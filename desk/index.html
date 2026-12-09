@@ -3621,7 +3621,11 @@ function updateKeyButton(){
   var dot = document.getElementById("keyDot");
   var lab = document.getElementById("keyLabel");
   if(dot) dot.className = "key-dot"+(on?" on":"");
-  if(lab) lab.textContent = on ? "🔑 열쇠 연결됨" : "🔑 열쇠 연결";
+  var narrow = false;
+  try{ narrow = !!(window.matchMedia && window.matchMedia("(max-width:768px)").matches); }catch(e){}
+  if(lab) lab.textContent = narrow
+    ? (on ? "🔑 열쇠✓" : "🔑 열쇠")
+    : (on ? "🔑 열쇠 연결됨" : "🔑 열쇠 연결");
 }
 function keyMsg(text, isErr){
   var el = document.getElementById("keyMsg");

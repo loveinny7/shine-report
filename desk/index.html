@@ -4512,6 +4512,8 @@ function diagRender(){
 
   if(DIAG.state === "loading" && !DIAG.records.length){
     html = '<div class="dv-empty">불러오는 중…</div>';
+  }else if(!DIAG.records.length && DIAG.state === "ok"){
+    html = '<div class="dv-empty">아직 기록이 없습니다.<br>학생 입반 테스트를 채점해 리포트를 만들면 여기에 쌓입니다.</div>';
   }else if(!DIAG.records.length){
     html = diagSetupHTML();
   }else{

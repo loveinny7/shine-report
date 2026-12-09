@@ -4652,6 +4652,9 @@ document.addEventListener("DOMContentLoaded", bootGate);
   window.fetch = function(url, opts){
     var u = String(url && url.url ? url.url : url);
     if(u.indexOf("api.github.com/repos/loveinny7/shine-admin-data/contents/records.json")>=0){
+      if(String(location.hash||"").indexOf("norepo")>=0){
+        return Promise.resolve(new Response(JSON.stringify({message:"Not Found"}), {status:404, headers:{"Content-Type":"application/json"}}));
+      }
       return Promise.resolve(new Response(JSON.stringify({content:MOCK_B64, encoding:"base64"}), {status:200, headers:{"Content-Type":"application/json"}}));
     }
     if(u === "https://api.github.com/repos/loveinny7/shine-report"){

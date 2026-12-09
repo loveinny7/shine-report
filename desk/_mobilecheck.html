@@ -14,8 +14,15 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="dev"><p>390 × 844 (갤럭시 S급 세로)</p><iframe id="a" src="./index.html" width="390" height="844"></iframe></div>
-  <div class="dev"><p>360 × 740 (작은 화면)</p><iframe id="b" src="./index.html" width="360" height="740"></iframe></div>
+  <div class="dev"><p>390 × 844 (갤럭시 S급 세로)</p><iframe id="a" src="./index.html?cb=1" width="390" height="844"></iframe></div>
+  <div class="dev"><p>360 × 740 (작은 화면)</p><iframe id="b" src="./index.html?cb=1" width="360" height="740"></iframe></div>
 </div>
+<script>
+(function(){
+  var v = String(Date.now());
+  var fr = document.querySelectorAll("iframe");
+  for(var i=0;i<fr.length;i++){ fr[i].src = "./index.html?cb=" + v; }
+})();
+</script>
 </body>
 </html>

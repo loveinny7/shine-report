@@ -4570,16 +4570,17 @@ function init(){
 /* ============================================================
    8-B2. 학생 데이터 (비공개 저장소 shine-admin-data/students.json)
    ------------------------------------------------------------
-   열쇠로 저장소의 students.json 을 읽어 학부모 연락처(phone)·학교/학년·교재
-   (vocabBook·readingBook·grammarBook)를 명렬표에 앉힌다. 저장소 값보다 데스크에서
-   직접 입력한 값(교재 설정·학부모 연락처)이 우선하고, 한 번 받은 내용은 캐시에 둔다.
+   열쇠로 저장소의 students.json 을 읽는다. 저장소의 학생 목록이 '정식 명렬표'라서
+   읽어 오면 명렬표를 그 목록으로 맞춘다(퇴원생은 빠지고 신규생은 들어온다).
+   학부모 연락처(phone)·교재(vocabBook·readingBook·grammarBook)는 데스크에서 직접
+   적은 값이 비어 있을 때만 채우고, 한 번 받은 내용은 캐시에 둔다.
    ============================================================ */
 var ADMIN = {
   owner: "loveinny7",
   repo: "shine-admin-data",
   branch: "main",
   path: "students.json",
-  cacheKey: "shineReport.students.v1",
+  cacheKey: "shineReport.students.v2",   /* v1 캐시에는 퇴원생이 남아 있어 새 키로 시작한다 */
   state: "idle", msg: "", loaded: false, busy: false, savedAt: ""
 };
 function adminApiUrl(){

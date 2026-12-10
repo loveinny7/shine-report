@@ -2472,6 +2472,9 @@ function defaultEntry(st, date, status){
     autoFill = {type:autoType, book:autoBook, tag:TYPE[autoType].short};
   }
   var lessons = [{book: firstBook, detail:"", tags:firstTags}];
+  /* 어휘 교재는 등록돼 있으면 '어휘' 항목으로 함께 넣는다 */
+  var autoVocabBook = bookSetting(st.name, "vocab");
+  if(autoVocabBook) lessons.push({book: autoVocabBook, detail:"", tags:["어휘"], bookType:"vocab", autoBook:autoVocabBook});
 
   var hw = [];
   if(subs.indexOf("어휘")>=0) hw.push({text: (st.grade==="초등"?"어휘 15개":"어휘 20개")+" 암기", done:false, note:"다음 수업 전까지"});

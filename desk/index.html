@@ -1773,9 +1773,11 @@ var QUICK_DETAIL = ["본문 해석","워크북 풀이","문법 개념+문제","�
 /* 요일별 수업 유형 (월·화·수 → 문법 / 목·금·토 → 독해) */
 var TYPE = {
   grammar:{label:"문법 수업", short:"문법", icon:"📕", book:"문법 교재", example:"해커스 영문법"},
-  reading:{label:"독해 수업", short:"독해", icon:"📘", book:"독해 교재", example:"Reading Expert 2"}
+  reading:{label:"독해 수업", short:"독해", icon:"📘", book:"독해 교재", example:"Reading Expert 2"},
+  vocab:{label:"어휘 교재", short:"어휘", icon:"📗", book:"어휘 교재", example:"능률 VOCA 어원편"}
 };
-var TYPE_KEYS = ["grammar","reading"];
+var TYPE_KEYS = ["grammar","reading"];          /* 요일로 자동 체크되는 수업 유형 */
+var BOOK_KEYS = ["grammar","reading","vocab"]; /* 교재 설정 칸 (어휘는 수업 유형과 별개) */
 
 /* ============================================================
    1. 저장소
@@ -1886,7 +1888,7 @@ function rememberBook(name){
 function setBookSetting(name, type, val){
   if(!name || !TYPE[type]) return;
   if(!store.books) store.books = {};
-  if(!store.books[name]) store.books[name] = {grammar:"", reading:""};
+  if(!store.books[name]) store.books[name] = {grammar:"", reading:"", vocab:""};
   var v = String(val||"").trim();
   store.books[name][type] = v;
   if(v) rememberBook(v);
@@ -1898,6 +1900,7 @@ function setBookSetting(name, type, val){
 function applyBookFor(type, force, e){
   e = e || entry;
   if(!e || !TYPE[type]) return {ok:false, why:"type"};
+  if(type === "vocab") return applyVocabBook(force, e);   /* 어휘는 별도 항목으로 */
   var name = bookSetting(e.name || ui.name, type);
   if(!name) return {ok:false, why:"none"};
   if(!Array.isArray(e.lessons)) e.lessons = [];
@@ -1915,6 +1918,39 @@ function applyBookFor(type, force, e){
     l.book = name;
     if(l.tags.indexOf(tag) < 0) l.tags.push(tag);
     e.autoFill = {type:type, book:name, tag:tag};
+  }
+  return {ok:true, filled:can, name:name};
+}
+/* 어휘 교재는 문법·독해처럼 첫 수업을 덮어쓰지 않고, '어휘' 태그가 붙은 별도 수업 항목으로 넣는다.
+   이미 넣어 둔 어휘 항목이 있고 그 교재명을 직접 고쳤다면 건드리지 않는다 (force=true 는 버튼). */
+function applyVocabBook(force, e){
+  e = e || entry;
+  if(!e) return {ok:false, why:"type"};
+  var name = bookSetting(e.name || ui.name, "vocab");
+  if(!name) return {ok:false, why:"none"};
+  if(!Array.isArray(e.lessons)) e.lessons = [];
+  var row = null, i;
+  for(i=0;i<e.lessons.length;i++){
+    if(e.lessons[i] && e.lessons[i].bookType==="vocab"){ row = e.lessons[i]; break; }
+  }
+  if(!row){
+    /* 직접 적어 둔 '어휘' 태그 항목이 비어 있으면 그것을 쓴다 */
+    for(i=0;i<e.lessons.length;i++){
+      var l0 = e.lessons[i];
+      if(l0 && String(l0.book||"").trim()==="" && tagsOf(l0).indexOf("어휘")>=0){ row = l0; row.bookType = "vocab"; break; }
+    }
+  }
+  if(!row){
+    row = {book:"", detail:"", tags:["어휘"], bookType:"vocab", autoBook:""};
+    e.lessons.push(row);
+  }
+  if(!Array.isArray(row.tags)) row.tags = tagsOf(row);
+  var cur = String(row.book||"").trim();
+  var prev = String(row.autoBook||"").trim();
+  var can = !!force || cur==="" || (!!prev && cur===prev);
+  if(can){
+    row.book = name; row.autoBook = name;
+    if(row.tags.indexOf("어휘") < 0) row.tags.push("어휘");
   }
   return {ok:true, filled:can, name:name};
 }
@@ -1970,14 +2006,15 @@ function applyBooksToGroup(){
   if(!entry || !ui.name) return;
   var st = studentByName(ui.name);
   if(!st) return;
-  var gv = bookSetting(ui.name, "grammar"), rv = bookSetting(ui.name, "reading");
-  if(!gv && !rv){ toast("먼저 이 학생의 문법·독해 교재를 적어 주세요"); return; }
+  var gv = bookSetting(ui.name, "grammar"), rv = bookSetting(ui.name, "reading"), vv = bookSetting(ui.name, "vocab");
+  if(!gv && !rv && !vv){ toast("먼저 이 학생의 문법·독해·어휘 교재를 적어 주세요"); return; }
   var done = 0, kept = 0;
   STUDENTS.forEach(function(s){
     if(s.group!==st.group || s.name===ui.name) return;
     var changed = false;
     if(gv){ if(bookSetting(s.name,"grammar")) kept++; else { setBookSetting(s.name,"grammar",gv); changed = true; } }
     if(rv){ if(bookSetting(s.name,"reading")) kept++; else { setBookSetting(s.name,"reading",rv); changed = true; } }
+    if(vv){ if(bookSetting(s.name,"vocab")) kept++; else { setBookSetting(s.name,"vocab",vv); changed = true; } }
     if(changed) done++;
   });
   persist();
@@ -2642,7 +2679,7 @@ function classTypeHtml(e){
   var note = e.classTypeManual
     ? '직접 고른 수업 유형입니다 · 다시 눌러 해제하거나 둘 다 체크할 수 있어요'
     : '월·화·수는 <b>문법</b>, 목·금·토는 <b>독해</b>로 자동 체크됩니다 <span class="ct-auto">자동</span>';
-  var fills = TYPE_KEYS.map(function(k){
+  var fills = BOOK_KEYS.map(function(k){
     var b = bookSetting(name, k);
     if(!b) return "";
     return '<button type="button" data-act="fillBook" data-key="'+k+'">📚 '+TYPE[k].short+' 교재 채우기</button>';
@@ -2655,11 +2692,11 @@ function classTypeHtml(e){
 /* 학생별 문법·독해 교재 설정 (한 번 적으면 localStorage 에 남는다) */
 function hasAnyBook(){
   var b = store.books || {};
-  return Object.keys(b).some(function(k){ return b[k] && (b[k].grammar || b[k].reading); });
+  return Object.keys(b).some(function(k){ return b[k] && (b[k].grammar || b[k].reading || b[k].vocab); });
 }
 function bookSetHtml(e){
   var name = e.name || ui.name;
-  var g = bookSetting(name, "grammar"), r = bookSetting(name, "reading");
+  var g = bookSetting(name, "grammar"), r = bookSetting(name, "reading"), v = bookSetting(name, "vocab");
   function field(type, val){
     var t = TYPE[type];
     var chips = (store.recentBooks||[]).filter(function(n){ return n!==val; }).slice(0,3);
@@ -2671,14 +2708,16 @@ function bookSetHtml(e){
       + '</div>';
   }
   var opts = (store.recentBooks||[]);
-  var sum = (g && r) ? ('문법 '+esc(g)+' · 독해 '+esc(r))
-          : (!g && !r) ? '문법·독해 교재 미등록 · 눌러서 등록'
-          : (g ? '문법 '+esc(g)+' · 독해 미등록' : '문법 미등록 · 독해 '+esc(r));
-  var open = (ui.bookOpenName === name) || (!g && !r && !hasAnyBook());
+  var sumParts = [];
+  if(g) sumParts.push('문법 '+esc(g));
+  if(r) sumParts.push('독해 '+esc(r));
+  if(v) sumParts.push('어휘 '+esc(v));
+  var sum = sumParts.length ? sumParts.join(' · ') : '문법·독해·어휘 교재 미등록 · 눌러서 등록';
+  var open = (ui.bookOpenName === name) || (!g && !r && !v && !hasAnyBook());
   return '<details class="book-set"'+(open ? " open" : "")+'>'
-    + '<summary><span class="bs-t">📚 교재 설정</span><span class="bs-sum'+(!g&&!r?' none':'')+'">'+sum+'</span></summary>'
-    + '<p class="bs-help">한 번만 적어 두면 요일에 맞는 수업 유형을 골 때 첫 수업에 교재가 바로 들어갑니다.</p>'
-    + field("grammar", g) + field("reading", r)
+    + '<summary><span class="bs-t">📚 교재 설정</span><span class="bs-sum'+(!g&&!r&&!v?' none':'')+'">'+sum+'</span></summary>'
+    + '<p class="bs-help">한 번만 적어 두면 요일에 맞는 수업 유형을 골 때 첫 수업에 교재가 바로 들어갑니다. 어휘 교재는 별도 항목으로 들어갑니다.</p>'
+    + field("grammar", g) + field("reading", r) + field("vocab", v)
     + '<div class="bs-row"><button type="button" class="bs-apply" data-act="applyGroup">➕ 같은 반 친구들에게도 이 교재 적용</button></div>'
     + '<datalist id="bookOptions">'+opts.map(function(n){ return '<option value="'+esc(n)+'"></option>'; }).join("")+'</datalist>'
     + '</details>';
@@ -2739,7 +2778,7 @@ function renderEditor(){
     + '  </div>'
     + (st.grade_estimated ? '<p class="muted" style="margin:-4px 0 8px">시간표에 학년 표기가 없어 <b>초등</b>으로 넣어 두었습니다. 필요하면 바꿔 주세요.</p>' : '')
     + '  <div class="field"><label>교과서</label><input type="text" data-path="textbook" value="'+esc(e.textbook)+'" placeholder="예: YBM(박)"></div>'
-    + '  <div class="field"><label>학부모 연락처 <span class="muted" style="text-transform:none;letter-spacing:0">— 선택, 문자 보내기용</span></label><input type="text" inputmode="tel" data-path="parentPhone" value="'+esc(e.parentPhone||"")+'" placeholder="010-0000-0000"></div>'
+    + '  <div class="field"><label>학부모 연락처 <span class="muted" style="text-transform:none;letter-spacing:0">— 선택, 문자 보내기용</span></label><input type="text" inputmode="tel" data-path="parentPhone" value="'+esc(e.parentPhone||(store.phones&&store.phones[ui.name])||"")+'" placeholder="010-0000-0000"></div>'
     + '  <div class="field"><label>출석</label><div class="statuses">'+atts+'</div></div>'
     + '  <div class="field"><label>오늘 상태</label><div class="statuses">'+sts+'</div></div>'
     + '  <div class="field"><label>오늘 수업 <span class="count-pill">'+e.lessons.length+'</span>'+(typeLabel(e.classType)?' <span class="count-pill" style="background:#fdf3dd;color:#a9832f">'+esc(typeLabel(e.classType))+'</span>':'')+'</label>'
@@ -3729,6 +3768,7 @@ async function saveKeyFromModal(){
       keyMsg("연결됐습니다 · "+PUBLISH.owner+"/"+PUBLISH.repo+" ("+PUBLISH.branch+")");
       toast("GitHub 열쇠를 연결했습니다");
       refreshDrafts();
+      adminLoad();
       setTimeout(closeKeyModal, 900);
     }else{
       keyMsg("열쇠는 확인했지만 "+PUBLISH.branch+" 브랜치를 찾지 못했습니다. 저장소 설정을 확인해 주세요.", true);
@@ -4286,6 +4326,7 @@ function setPath(obj,path,val){
 
 function init(){
   loadStore();
+  adminHydrate();
   document.getElementById("dateInput").value = ui.date;
   /* 폰에서는 반 숙제 일괄 칸을 접은 채로 시작한다 (탭하면 펼쳐짐) */
   try{
@@ -4363,6 +4404,7 @@ function init(){
     if(el.dataset && el.dataset.book){
       ui.bookOpenName = ui.name;
       setBookSetting(ui.name, el.dataset.book, el.value);
+      if(el.dataset.book === "vocab"){ if(entry) applyVocabBook(false, entry); commit(true); renderEditor(); return; }
       if(entry && entry.classType && entry.classType[el.dataset.book]) applyBookFor(el.dataset.book, false, entry);
       commit(true); renderEditor();
       return;
@@ -4520,7 +4562,118 @@ function init(){
   if(getToken()) refreshDrafts();
   var startName = (store.lastStudent && studentByName(store.lastStudent)) ? store.lastStudent : STUDENTS[0].name;
   selectStudent(startName);
+  adminLoad();
 }
+/* ============================================================
+   8-B2. 학생 데이터 (비공개 저장소 shine-admin-data/students.json)
+   ------------------------------------------------------------
+   열쇠로 저장소의 students.json 을 읽어 학부모 연락처(phone)·학교/학년·교재
+   (vocabBook·readingBook·grammarBook)를 명렬표에 앉힌다. 저장소 값보다 데스크에서
+   직접 입력한 값(교재 설정·학부모 연락처)이 우선하고, 한 번 받은 내용은 캐시에 둔다.
+   ============================================================ */
+var ADMIN = {
+  owner: "loveinny7",
+  repo: "shine-admin-data",
+  branch: "main",
+  path: "students.json",
+  cacheKey: "shineReport.students.v1",
+  state: "idle", msg: "", loaded: false, busy: false, savedAt: ""
+};
+function adminApiUrl(){
+  return "https://api.github.com/repos/"+ADMIN.owner+"/"+ADMIN.repo+"/contents/"+encodeURIComponent(ADMIN.path)
+    + "?ref="+encodeURIComponent(ADMIN.branch)+"&t="+Date.now();
+}
+function adminCacheWrite(data){
+  try{ localStorage.setItem(ADMIN.cacheKey, JSON.stringify({saved_at:new Date().toISOString(), data:data})); }catch(e){}
+}
+function adminApply(data){
+  if(!data || !Array.isArray(data.students) || !data.students.length) return 0;
+  var changed = 0, added = 0;
+  data.students.forEach(function(r){
+    if(!r || !String(r.name||"").trim()) return;
+    var nm = String(r.name).trim();
+    var st = studentByName(nm);
+    if(!st){
+      st = {seq:Number(r.seq)||STUDENTS.length+1, name:nm, id:r.id||"", last_login:r.last_login||"",
+            group:r.group||"", grade:r.grade||"", grade_estimated:!!r.grade_estimated,
+            school:r.school||"", textbook:r.textbook||"", subjects:r.subjects||[],
+            subject_notes:r.subject_notes||[], naesin:r.naesin||[], raw_classes:r.raw_classes||""};
+      STUDENTS.push(st);
+      if(st.group){
+        var g = GROUPS.filter(function(x){ return x.key===st.group; })[0];
+        if(g) g.count++; else GROUPS.push({key:st.group, count:1});
+      }
+      added++;
+    }
+    if(r.school && st.school !== String(r.school)){ st.school = String(r.school); changed++; }
+    if(r.grade && st.grade !== String(r.grade)){
+      st.grade = String(r.grade); st.grade_estimated = !!r.grade_estimated; changed++;
+    }
+    var ph = String(r.phone||"").replace(/\s+/g,"");
+    if(ph){
+      if(!store.phones) store.phones = {};
+      if(!String(store.phones[st.name]||"").trim()){ store.phones[st.name] = ph; changed++; }
+    }
+    BOOK_KEYS.forEach(function(k){
+      var val = String(r[k+"Book"]||"").trim();
+      if(!val) return;
+      if(!store.books) store.books = {};
+      var b = store.books[st.name];
+      if(!b || typeof b!=="object"){ b = store.books[st.name] = {grammar:"", reading:"", vocab:""}; }
+      if(!String(b[k]||"").trim()){ b[k] = val; changed++; }
+    });
+  });
+  if(changed) persist();
+  if(added){
+    STUDENTS.sort(function(a,b){ return (Number(a.seq)||0)-(Number(b.seq)||0); });
+    renderTabs();
+  }
+  return changed;
+}
+function adminAfterApply(){
+  renderList(); renderCount();
+  if(ui.name && entry){
+    var wt = weekdayType(ui.date);
+    if(wt) applyBookFor(wt, false, entry);
+    applyVocabBook(false, entry);
+    commit(true); renderEditor(); renderPreview();
+  }
+}
+function adminHydrate(){
+  try{
+    var raw = localStorage.getItem(ADMIN.cacheKey);
+    if(!raw) return;
+    var c = JSON.parse(raw);
+    if(c && c.data && Array.isArray(c.data.students)){
+      ADMIN.savedAt = c.saved_at || "";
+      adminApply(c.data);
+    }
+  }catch(e){}
+}
+async function adminLoad(){
+  if(ADMIN.busy) return;
+  ADMIN.busy = true; ADMIN.state = "loading"; ADMIN.msg = "";
+  try{
+    var t = getToken();
+    if(!t){ ADMIN.state = "nokey"; return; }
+    var res = await fetch(adminApiUrl(), {headers: apiHeaders(t), cache:"no-store"});
+    if(res.status === 404){ ADMIN.state = "nofile"; ADMIN.msg = "students.json 이 없습니다."; return; }
+    if(res.status === 401 || res.status === 403){ ADMIN.state = "denied"; ADMIN.msg = "이 열쇠로는 students.json 을 읽을 수 없습니다."; return; }
+    if(!res.ok){ ADMIN.state = "neterr"; ADMIN.msg = "students.json 을 불러오지 못했습니다 ("+res.status+")."; return; }
+    var body = await apiJson(res);
+    var data = null;
+    try{ data = body && body.content ? JSON.parse(unb64utf8(body.content)) : null; }catch(e){ data = null; }
+    if(!data || !Array.isArray(data.students)){ ADMIN.state = "badfile"; ADMIN.msg = "students.json 형식이 올바르지 않습니다."; return; }
+    ADMIN.loaded = true; ADMIN.state = "ok"; ADMIN.savedAt = new Date().toISOString();
+    adminCacheWrite(data);
+    if(adminApply(data)) adminAfterApply();
+  }catch(e){
+    ADMIN.state = "neterr"; ADMIN.msg = "인터넷 연결을 확인해 주세요.";
+  }finally{
+    ADMIN.busy = false;
+  }
+}
+
 /* ============================================================
    8-C. 입반 테스트 기록 (비공개 저장소 · 읽기 전용)
    ============================================================ */
@@ -4778,7 +4931,7 @@ async function gateSubmit(){
     var wasBooted = unlockApp();
     if(inp) inp.value = "";
     updateKeyButton();
-    if(wasBooted){ DRAFT.hash = ""; DRAFT.cache = {}; DRAFT.loaded = false; renderDraftBadge(); refreshDrafts(); }
+    if(wasBooted){ DRAFT.hash = ""; DRAFT.cache = {}; DRAFT.loaded = false; renderDraftBadge(); refreshDrafts(); adminLoad(); }
     toast("열쇠를 연결했습니다");
   }catch(err){
     gateMsg((err && err.message) ? err.message : "확인하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.", true);

@@ -2558,6 +2558,17 @@ function groupLabel(g){
 /* 오늘 숙제 — 모든 학생 공통 고정 3항목. 상태는 완료/일부완료/미완료 3단이고 기본은 미선택(빈값)이다. */
 var HW_ITEMS = ["노트정리", "온라인", "워크북"];
 var HW_STATES = {done:"완료", partial:"일부완료", none:"미완료"};
+/* 옛 기본 숙제 — 지금은 쓰지 않는다. 저장 데이터·초안·리포트 어디에 남아 있어도 걸러 낸다. */
+var HW_LEGACY_RE = [
+  /^어휘\s*\d*\s*개\s*암기/,                        /* 어휘 20개 암기 */
+  /^독해\s*지문.*풀이/,                              /* 독해 지문 2개 풀이 · 독해 지문 풀이 */
+  /^배운\s*내용\s*소리\s*내어.*읽기/                 /* 배운 내용 소리 내어 3번 읽기 */
+];
+function isLegacyHomeworkText(text){
+  var s = String(text==null?"":text).replace(/\s+/g," ").trim();
+  if(!s) return false;
+  return HW_LEGACY_RE.some(function(re){ return re.test(s); });
+}
 function defaultHomework(){
   return HW_ITEMS.map(function(t){ return {text:t, state:"", note:""}; });
 }
@@ -2580,13 +2591,29 @@ function normalizeHomework(arr){
     var st = hwStateOf(h);
     if(!st && h.done===true) st = "done";         /* 예전 체크 표시는 '완료'로 */
     return {text:String(h.text==null?"":h.text), state:st, note:String(h.note==null?"":h.note)};
-  }).filter(function(h){ return String(h.text||"").trim() !== ""; });
+  }).filter(function(h){
+    var s = String(h.text||"").trim();
+    return s !== "" && !isLegacyHomeworkText(s);   /* 옛 기본 숙제 3종은 무조건 버린다 */
+  });
   /* 공통 3항목은 항상 맨 위에 정해진 순서로 있게 한다 (직접 적은 항목은 그 아래) */
   HW_ITEMS.forEach(function(t,i){
     var has = out.some(function(h){ return String(h.text||"").trim() === t; });
     if(!has) out.splice(i, 0, {text:t, state:"", note:""});
   });
   return out;
+}
+/* 저장된 리포트 전체에서 옛 기본 숙제 3종을 한 번에 걷어낸다 (아이 화면에 다시 나타나지 않게) */
+function purgeLegacyHomework(){
+  var any = false;
+  Object.keys(store.entries||{}).forEach(function(d){
+    Object.keys(store.entries[d]||{}).forEach(function(n){
+      var e = store.entries[d][n];
+      if(!e || !Array.isArray(e.homework)) return;
+      var next = e.homework.filter(function(h){ return !isLegacyHomeworkText(h && h.text); });
+      if(next.length !== e.homework.length){ e.homework = next; any = true; }
+    });
+  });
+  return any;
 }
 function defaultEntry(st, date, status){
   var autoType = weekdayType(date);
@@ -2786,8 +2813,15 @@ function renderList(){
       + '<span class="chk">✓</span></button>';
   });
   box.innerHTML = html;
+  /* 선택한 학생은 목록 상자 안에서만 보이게 맞춘다.
+     scrollIntoView 는 페이지(window)까지 같이 끌어올려서, 숙제 버튼을 누를 때
+     화면이 맨 위(명렬표 부근)로 튀어 버렸다. */
   var sel = box.querySelector(".stu.on");
-  if(sel && sel.scrollIntoView) sel.scrollIntoView({block:"nearest"});
+  if(sel){
+    var br = sel.getBoundingClientRect(), cr = box.getBoundingClientRect();
+    if(br.top < cr.top) box.scrollTop += (br.top - cr.top);
+    else if(br.bottom > cr.bottom) box.scrollTop += (br.bottom - cr.bottom);
+  }
 }
 
 function rowLesson(i, l){
@@ -2867,6 +2901,23 @@ function rowHomework(i, h){
     + '<span class="hw-label">'+esc(h.text==null?"":h.text)+'</span>'
     + '<span class="hw-seg">'+btns+'</span></div>';
 }
+function hwToolsHtml(){
+  var hw = entry.homework || [];
+  var hwDone = hw.filter(function(h){ return hwStateOf(h)==="done"; }).length;
+  var hwPartial = hw.filter(function(h){ return hwStateOf(h)==="partial"; }).length;
+  var hwNone = hw.filter(function(h){ return hwStateOf(h)==="none"; }).length;
+  return '<div class="hw-tools"><span class="hw-sum">'
+    + '완료 '+hwDone+' · 일부완료 '+hwPartial+' · 미완료 '+hwNone+'</span>'
+    + '<button type="button" class="hw-all" data-act="hwAllDone">✓ 전체 완료</button></div>';
+}
+/* 숙제 칸만 다시 그린다 — 화면 전체를 새로 그리지 않아 스크롤도 포커스도 그대로다 */
+function renderHwBox(){
+  var box = document.getElementById("hwBox");
+  if(!box || !entry) return;
+  box.innerHTML = hwToolsHtml()
+    + (entry.homework||[]).map(function(h,i){ return rowHomework(i,h); }).join("")
+    + '<button class="add" data-act="hwResetBooks">↻ 숙제 초기화</button>';
+}
 function rowTest(i, t){
   return '<div class="test-grid">'
     + '<input type="text" data-path="tests.'+i+'.label" value="'+esc(t.label||"")+'" placeholder="영역">'
@@ -2876,7 +2927,35 @@ function rowTest(i, t){
     + '<button class="del" data-act="delTest" data-i="'+i+'" title="삭제">✕</button></div>';
 }
 
+/* 화면을 다시 그려도 스크롤 위치를 그대로 둔다 — 버튼을 누를 때 화면이 맨 위로 튀던 문제 */
+function scrollSnapshot(){
+  var snap = {x:0, y:0, nodes:[]};
+  try{ snap.x = window.pageXOffset || document.documentElement.scrollLeft || 0; }catch(e){}
+  try{ snap.y = window.pageYOffset || document.documentElement.scrollTop || 0; }catch(e){}
+  [".stage", ".panel-body", "#stuList", "#editor"].forEach(function(sel){
+    var el = document.querySelector(sel);
+    if(el && (el.scrollHeight > el.clientHeight + 1)) snap.nodes.push([el, el.scrollTop, el.scrollLeft]);
+  });
+  return snap;
+}
+function scrollRestore(snap){
+  if(!snap) return;
+  try{ window.scrollTo(snap.x, snap.y); }catch(e){}
+  (snap.nodes||[]).forEach(function(n){
+    try{ n[0].scrollTop = n[1]; n[0].scrollLeft = n[2]; }catch(e){}
+  });
+}
+function keepScroll(fn){
+  var snap = scrollSnapshot();
+  fn();
+  scrollRestore(snap);
+  if(window.requestAnimationFrame) requestAnimationFrame(function(){ scrollRestore(snap); });
+}
+
 function renderEditor(){
+  keepScroll(renderEditorNow);
+}
+function renderEditorNow(){
   var box = document.getElementById("editor");
   var st = studentByName(ui.name);
   if(!st){ box.innerHTML = '<div class="muted" style="padding:14px 2px">왼쪽 명렬표에서 학생을 선택하세요.</div>'; return; }
@@ -2897,12 +2976,7 @@ function renderEditor(){
     ? '<p class="muted" style="margin:4px 0 0;color:#a9832f">지금은 <b>미표시</b>라 이 내용은 리포트에 나오지 않습니다.</p>' : '';
   var lessons = e.lessons.map(function(l,i){ return rowLesson(i,l); }).join("");
   var hw = e.homework.map(function(h,i){ return rowHomework(i,h); }).join("");
-  var hwDone = (e.homework||[]).filter(function(h){ return hwStateOf(h)==="done"; }).length;
-  var hwPartial = (e.homework||[]).filter(function(h){ return hwStateOf(h)==="partial"; }).length;
-  var hwNone = (e.homework||[]).filter(function(h){ return hwStateOf(h)==="none"; }).length;
-  var hwTools = '<div class="hw-tools"><span class="hw-sum">'
-    + '완료 '+hwDone+' · 일부완료 '+hwPartial+' · 미완료 '+hwNone+'</span>'
-    + '<button type="button" class="hw-all" data-act="hwAllDone">✓ 전체 완료</button></div>';
+  var hwTools = hwToolsHtml();
   var tests = e.tests.map(function(t,i){ return rowTest(i,t); }).join("");
   var quick = QUICK_DETAIL.map(function(q){ return '<button data-act="quick" data-q="'+esc(q)+'">+ '+esc(q)+'</button>'; }).join("");
   var tpl = TEMPLATES.map(function(t,i){ return '<button data-act="tpl" data-i="'+i+'">'+esc(t.label)+'</button>'; }).join("");
@@ -2934,8 +3008,9 @@ function renderEditor(){
     + '    <div class="statuses">'+evs+'</div>'
     + '    <textarea data-path="prevHwText" placeholder="예) 1. 단어 19~21 암기&#10;2. 헤커스 영문법 Ch.3" style="min-height:46px;margin-top:6px">'+esc(e.prevHwText)+'</textarea>'
     +     prevHint + '</div>'
-    + '  <div class="field"><label>오늘 숙제 <span class="muted" style="text-transform:none;letter-spacing:0">— 항목은 고정, 완료 정도만 누르세요</span></label>'+hwTools+hw
-    + '    <button class="add" data-act="hwResetBooks">↻ 숙제 초기화</button></div>'
+    + '  <div class="field"><label>오늘 숙제 <span class="muted" style="text-transform:none;letter-spacing:0">— 항목은 고정, 완료 정도만 누르세요</span></label>'
+    +     '<div class="hw-box" id="hwBox">'+hwTools+hw
+    + '    <button class="add" data-act="hwResetBooks">↻ 숙제 초기화</button></div></div>'
     + '  <div class="field"><label>데일리 테스트 <span class="count-pill">'+e.tests.length+' / 4</span></label>'
     + '    <div class="quick">'+chips+'</div>'
     + '    <div class="test-grid"><span class="test-headcell">영역</span><span class="test-headcell">총</span><span class="test-headcell">맞음</span><span class="test-headcell">점수</span><span></span></div>'
@@ -2974,7 +3049,7 @@ function cleanLessons(){
 function cleanHomework(){
   return (entry.homework||[]).filter(function(h){
     var t = String(h.text||"").trim();
-    if(!t) return false;
+    if(!t || isLegacyHomeworkText(t)) return false;
     if(hwStateOf(h)) return true;
     return !isFixedHomework(h);      /* 고정 3항목은 누르기 전에는 카드에 올리지 않는다 */
   });
@@ -3019,6 +3094,9 @@ function prevHwHtml(){
 }
 
 function renderPreview(){
+  keepScroll(renderPreviewNow);
+}
+function renderPreviewNow(){
   var card = document.getElementById("reportCard");
   if(!entry){ card.innerHTML=""; return; }
   var badge = statusInfo();
@@ -4503,6 +4581,7 @@ function setPath(obj,path,val){
 
 function init(){
   loadStore();
+  if(purgeLegacyHomework()) persist();
   seedStudentBooks();
   adminHydrate();
   document.getElementById("dateInput").value = ui.date;
@@ -4531,7 +4610,12 @@ function init(){
     ui.group = b.getAttribute("data-group");
     renderTabs(); renderList();
     var on = document.querySelector("#tabs .tab.on");
-    if(on && on.scrollIntoView){ try{ on.scrollIntoView({block:"nearest", inline:"center"}); }catch(err){} }
+    var tabsBox = document.getElementById("tabs");
+    if(on && tabsBox){
+      /* 탭 줄 안에서만 가운데로 — scrollIntoView 는 페이지까지 스크롤한다 */
+      var br = on.getBoundingClientRect(), cr = tabsBox.getBoundingClientRect();
+      tabsBox.scrollLeft += (br.left - cr.left) - (cr.width - br.width)/2;
+    }
   });
 
   document.getElementById("search").addEventListener("input", function(e){
@@ -4659,14 +4743,14 @@ function init(){
       var hi = Number(b.getAttribute("data-i"));
       var hv = b.getAttribute("data-v");
       if(entry.homework[hi]) entry.homework[hi].state = (hwStateOf(entry.homework[hi])===hv) ? "" : hv;
-      commit(true); renderEditor(); renderList();
+      commit(true); renderHwBox();
     }else if(act==="hwAllDone"){
       (entry.homework||[]).forEach(function(h){ h.state = "done"; });
-      commit(true); renderEditor(); renderList();
+      commit(true); renderHwBox();
       toast("오늘 숙제를 모두 완료로 표시했습니다");
     }else if(act==="hwResetBooks"){
       entry.homework = defaultHomework();
-      commit(true); renderEditor();
+      commit(true); renderHwBox();
       toast("숙제 항목을 노트정리·온라인·워크북으로 초기화했습니다");
     }else if(act==="addTest"){
       if(entry.tests.length>=4){ toast("테스트는 4개까지 넣을 수 있습니다"); return; }

@@ -124,15 +124,23 @@ textarea{resize:vertical;line-height:1.6;min-height:62px}
 .tpl button{border:1px solid #e9e1cf;background:#fdfbf5;color:#6f6650;border-radius:8px;padding:4px 8px;font-size:10.5px;font-weight:600;cursor:pointer}
 .tpl button:hover{background:var(--gold-soft);color:var(--gold-strong)}
 .hw-row{display:flex;gap:6px;align-items:center;margin-bottom:5px}
-/* 책별 숙제 — 이름 + 했다/안 했다 두 버튼 */
-.hw-simple{display:flex;align-items:center;gap:8px;margin-bottom:6px;border:1px solid var(--line);border-radius:10px;padding:7px 9px;background:#fdfcfa}
-.hw-simple .hw-label{flex:1;min-width:0;font-size:12.5px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hw-seg{flex:0 0 auto;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff}
-.hw-seg button{border:0;background:transparent;color:#7d7768;font-size:11.5px;font-weight:700;padding:5px 9px;cursor:pointer;white-space:nowrap}
-.hw-seg button.on{background:linear-gradient(135deg,#dcbd74,#c8a252);color:#1b2a4a}
-.hw-seg button.hw-no.on{background:#e8e5dd;color:#4c5464}
-.report .check .hw-flag{margin-left:auto;flex:0 0 auto;font-size:11px;font-weight:700;color:#a9832f;background:#fdf3dd;border-radius:999px;padding:1px 7px}
-.report .check.is-done .hw-flag{color:#2f6a45;background:#e6f1e9}
+/* 숙제 — 고정 3항목 · 완료/일부완료/미완료 3단 버튼 */
+.hw-tools{display:flex;align-items:center;gap:6px;margin:0 0 6px}
+.hw-tools .hw-sum{flex:1;min-width:0;font-size:10.5px;font-weight:700;color:#8d8674}
+.hw-tools .hw-all{border:1px solid #cbe1d3;background:#eef7f1;color:#25623f;border-radius:999px;padding:4px 10px;font-size:10.5px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap}
+.hw-tools .hw-all:hover{background:#e0efe6}
+.hw-simple{display:flex;flex-direction:column;gap:5px;margin-bottom:6px;border:1px solid var(--line);border-radius:10px;padding:7px 9px 8px;background:#fdfcfa}
+.hw-simple .hw-label{font-size:12.5px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hw-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.hw-seg button{border:1px solid #e7e1d3;background:#fff;color:#a8a094;font-size:11.5px;font-weight:700;padding:6px 2px;border-radius:8px;cursor:pointer;white-space:nowrap;line-height:1.2;font-family:inherit}
+.hw-seg button:hover{border-color:#d9cfb6}
+.hw-seg button.on[data-v="done"]{background:#e6f1e9;border-color:#cbe1d3;color:#25623f}
+.hw-seg button.on[data-v="partial"]{background:#fdf3dd;border-color:#efd9ae;color:#946f1d}
+.hw-seg button.on[data-v="none"]{background:#f8ebe8;border-color:#eed3cd;color:#a5413a}
+.report .check .hw-badge{margin-left:auto;flex:0 0 auto;font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;white-space:nowrap}
+.report .check .hw-badge--done{color:#2f6a45;background:#e6f1e9}
+.report .check .hw-badge--partial{color:#946f1d;background:#fdf3dd}
+.report .check .hw-badge--none{color:#a5413a;background:#f8ebe8}
 .hw-row input[type=checkbox]{flex:0 0 auto;width:15px;height:15px;accent-color:#1b2a4a}
 .hw-row .grow{flex:1}
 .hw-row input[type=text]{padding:5px 8px;font-size:12px}
@@ -273,9 +281,13 @@ textarea{resize:vertical;line-height:1.6;min-height:62px}
 .report .checks{margin:0;padding:0;list-style:none;display:grid;gap:8px}
 .report .check{display:flex;align-items:flex-start;gap:9px;font-size:13.5px;line-height:1.5}
 .report .check .box{flex:0 0 auto;position:relative;width:18px;height:18px;margin-top:2px;border-radius:5px;border:1.5px solid #d7d1c3;background:#fff}
-.report .check.is-done .box{border-color:var(--navy);background:var(--navy)}
-.report .check.is-done .box::after{content:"";position:absolute;left:5px;top:1.5px;width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(42deg)}
-.report .check.is-done .label{color:#9aa1ad;text-decoration:line-through;text-decoration-color:#c9cfd8}
+.report .check.hw-done .box{border-color:#2f6a45;background:#2f6a45}
+.report .check.hw-done .box::after{content:"";position:absolute;left:5px;top:1.5px;width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(42deg)}
+.report .check.hw-partial .box{border-color:#d8b263;background:#fdf3dd}
+.report .check.hw-partial .box::after{content:"";position:absolute;left:4px;top:7.5px;width:8px;height:2px;border-radius:1px;background:#b5852a}
+.report .check.hw-none .box{border-color:#e3b8b0;background:#fdf7f5}
+.report .check.hw-done .label{color:#5c6472}
+.report .check.hw-none .label{color:#6a7280}
 .report .check .label{white-space:pre-wrap}
 .report .check .label small{display:block;margin-top:1px;font-size:11px;color:var(--muted);text-decoration:none}
 .report .check-note{margin:11px 0 0;font-size:11.5px;color:var(--muted)}
@@ -1301,6 +1313,55 @@ a {
   text-decoration-color: #c9cfd8;
 }
 
+/* 숙제 상태 — 완료(초록) · 일부완료(금색) · 미완료(연한 빨강) */
+.check.hw-done .box {
+  border-color: #2f6a45;
+  background: #2f6a45;
+}
+
+.check.hw-done .box::after {
+  transform: rotate(42deg) scale(1);
+}
+
+.check.hw-partial .box {
+  border-color: #d8b263;
+  background: #fdf3dd;
+}
+
+.check.hw-partial .box::after {
+  left: 4.5px;
+  top: 7.5px;
+  width: 8px;
+  height: 2px;
+  border: 0;
+  border-radius: 1px;
+  background: #b5852a;
+  transform: none;
+}
+
+.check.hw-none .box {
+  border-color: #e3b8b0;
+  background: #fdf7f5;
+}
+
+.check.hw-done .label { color: #5c6472; }
+.check.hw-none .label { color: #6a7280; }
+
+.check .hw-badge {
+  margin-left: auto;
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 1px 7px;
+  white-space: nowrap;
+  line-height: 1.6;
+}
+
+.check .hw-badge--done { color: #2f6a45; background: #e6f1e9; }
+.check .hw-badge--partial { color: #946f1d; background: #fdf3dd; }
+.check .hw-badge--none { color: #a5413a; background: #f8ebe8; }
+
 .check .label small {
   display: block;
   margin-top: 1px;
@@ -2310,9 +2371,9 @@ function hbParse(text){
     if(!t) return;
     if(!header && /^[☆★]/.test(t)){ header = t; return; }
     var m = /^(\d+)[.)]\s*(.*)$/.exec(t);
-    if(m){ cur = {text:m[2], done:false, note:""}; items.push(cur); return; }
+    if(m){ cur = {text:m[2], state:"", note:""}; items.push(cur); return; }
     if(cur){ cur.text += "\n"+line.replace(/^\s+/,""); }
-    else { cur = {text:t, done:false, note:""}; items.push(cur); }
+    else { cur = {text:t, state:"", note:""}; items.push(cur); }
   });
   items = items.filter(function(it){ return String(it.text||"").trim()!==""; });
   items.forEach(function(it){ it.text = String(it.text).trim(); });
@@ -2403,7 +2464,9 @@ function hbApplyClick(){
   if(!targets.length){ hbMsg("이 반에 학생이 없습니다", true); return; }
   var filled = targets.filter(function(s){
     var e = getEntry(ui.date, s.name);
-    return !!(e && (e.homework||[]).some(function(h){ return String(h.text||"").trim()!==""; }));
+    return !!(e && (e.homework||[]).some(function(h){
+      return String(h.text||"").trim()!=="" && !isFixedHomework(h);
+    }));
   });
   if(filled.length){
     _hbPending = {items:parsed.items, targets:targets, group:g};
@@ -2420,12 +2483,15 @@ function hbApplyDo(mode, items, targets, g){
     var e, isNew = !saved;
     if(isNew){ e = defaultEntry(s, ui.date, "good"); made++; }
     else { e = JSON.parse(JSON.stringify(saved)); }
-    var clone = items.map(function(it){ return {text:it.text, done:false, note:it.note||""}; });
-    var hasOwn = (e.homework||[]).some(function(h){ return String(h.text||"").trim()!==""; });
+    var clone = items.map(function(it){ return {text:it.text, state:"", note:it.note||""}; });
+    var hasOwn = (e.homework||[]).some(function(h){
+      return String(h.text||"").trim()!=="" && !isFixedHomework(h);
+    });
     if(mode==="append" && hasOwn){
-      e.homework = (e.homework||[]).filter(function(h){ return String(h.text||"").trim()!==""; }).concat(clone);
+      var keep = (e.homework||[]).filter(function(h){ return String(h.text||"").trim()!==""; });
+      e.homework = keep.concat(clone);
     }else{
-      e.homework = clone;
+      e.homework = defaultHomework().concat(clone);
     }
     putEntry(ui.date, s.name, e);
   });
@@ -2489,11 +2555,38 @@ function groupLabel(g){
 }
 
 /* 책별 숙제 줄 — 어휘·독해·문법 교재 이름 그대로 두고 완료 여부만 체크한다 */
-function bookHomework(name){
-  return ["vocab","reading","grammar"].map(function(k){
-    var b = bookSetting(name, k);
-    return {text: b ? (TYPE[k].short+" · "+b) : TYPE[k].short, done:false, kind:k, book:b||""};
+/* 오늘 숙제 — 모든 학생 공통 고정 3항목. 상태는 완료/일부완료/미완료 3단이고 기본은 미선택(빈값)이다. */
+var HW_ITEMS = ["노트정리", "온라인", "워크북"];
+var HW_STATES = {done:"완료", partial:"일부완료", none:"미완료"};
+function defaultHomework(){
+  return HW_ITEMS.map(function(t){ return {text:t, state:"", note:""}; });
+}
+function isFixedHomework(h){
+  return HW_ITEMS.indexOf(String((h && h.text)||"").trim()) >= 0;
+}
+function hwStateOf(h){
+  var s = String((h && h.state)||"");
+  return HW_STATES[s] ? s : "";
+}
+/* 예전에 저장된 숙제 배열(책 이름 3줄 · {text,done})을 새 형식으로 옮긴다 */
+function normalizeHomework(arr){
+  var list = (Array.isArray(arr) ? arr : []).filter(function(h){ return h && typeof h==="object"; });
+  var legacy = list.some(function(h){
+    return h.kind==="vocab" || h.kind==="reading" || h.kind==="grammar"
+      || /^\s*(어휘|독해|문법)\s*·/.test(String(h.text||""));
   });
+  if(legacy) return defaultHomework();          /* 책별 숙제는 공통 3항목으로 새로 시작 */
+  var out = list.map(function(h){
+    var st = hwStateOf(h);
+    if(!st && h.done===true) st = "done";         /* 예전 체크 표시는 '완료'로 */
+    return {text:String(h.text==null?"":h.text), state:st, note:String(h.note==null?"":h.note)};
+  });
+  /* 공통 3항목은 항상 맨 위에 정해진 순서로 있게 한다 (직접 적은 항목은 그 아래) */
+  HW_ITEMS.forEach(function(t,i){
+    var has = out.some(function(h){ return String(h.text||"").trim() === t; });
+    if(!has) out.splice(i, 0, {text:t, state:"", note:""});
+  });
+  return out;
 }
 function defaultEntry(st, date, status){
   var autoType = weekdayType(date);
@@ -2511,7 +2604,7 @@ function defaultEntry(st, date, status){
   var autoVocabBook = bookSetting(st.name, "vocab");
   if(autoVocabBook) lessons.push({book: autoVocabBook, detail:"", tags:["어휘"], bookType:"vocab", autoBook:autoVocabBook});
 
-  var hw = bookHomework(st.name);
+  var hw = defaultHomework();
 
   return {
     date: date,
@@ -2560,6 +2653,7 @@ function normalizeEntry(e){
   if(typeof e.prevHwText!=="string") e.prevHwText = "";
   if(!Array.isArray(e.lessons)) e.lessons = [];
   if(!Array.isArray(e.homework)) e.homework = [];
+  e.homework = normalizeHomework(e.homework);
   if(!e.classType || typeof e.classType!=="object"){
     var wt = weekdayType(e.date);
     e.classType = {grammar: wt==="grammar", reading: wt==="reading"};
@@ -2764,13 +2858,14 @@ function bookSetHtml(e){
     + '</details>';
 }
 function rowHomework(i, h){
-  var done = !!h.done;
+  var st = hwStateOf(h);
+  var btns = ["done","partial","none"].map(function(k){
+    var on = st===k;
+    return '<button type="button" class="'+(on?"on":"")+'" data-v="'+k+'" data-act="hwSet" data-i="'+i+'" aria-pressed="'+(on?"true":"false")+'">'+HW_STATES[k]+'</button>';
+  }).join("");
   return '<div class="hw-simple">'
     + '<span class="hw-label">'+esc(h.text==null?"":h.text)+'</span>'
-    + '<span class="hw-seg">'
-    +   '<button type="button" class="hw-yes '+(done?"on":"")+'" data-act="hwSet" data-i="'+i+'" data-v="1" aria-pressed="'+(done?"true":"false")+'">했다</button>'
-    +   '<button type="button" class="hw-no '+(!done?"on":"")+'" data-act="hwSet" data-i="'+i+'" data-v="0" aria-pressed="'+(!done?"true":"false")+'">안 했다</button>'
-    + '</span></div>';
+    + '<span class="hw-seg">'+btns+'</span></div>';
 }
 function rowTest(i, t){
   return '<div class="test-grid">'
@@ -2802,6 +2897,12 @@ function renderEditor(){
     ? '<p class="muted" style="margin:4px 0 0;color:#a9832f">지금은 <b>미표시</b>라 이 내용은 리포트에 나오지 않습니다.</p>' : '';
   var lessons = e.lessons.map(function(l,i){ return rowLesson(i,l); }).join("");
   var hw = e.homework.map(function(h,i){ return rowHomework(i,h); }).join("");
+  var hwDone = (e.homework||[]).filter(function(h){ return hwStateOf(h)==="done"; }).length;
+  var hwPartial = (e.homework||[]).filter(function(h){ return hwStateOf(h)==="partial"; }).length;
+  var hwNone = (e.homework||[]).filter(function(h){ return hwStateOf(h)==="none"; }).length;
+  var hwTools = '<div class="hw-tools"><span class="hw-sum">'
+    + '완료 '+hwDone+' · 일부완료 '+hwPartial+' · 미완료 '+hwNone+'</span>'
+    + '<button type="button" class="hw-all" data-act="hwAllDone">✓ 전체 완료</button></div>';
   var tests = e.tests.map(function(t,i){ return rowTest(i,t); }).join("");
   var quick = QUICK_DETAIL.map(function(q){ return '<button data-act="quick" data-q="'+esc(q)+'">+ '+esc(q)+'</button>'; }).join("");
   var tpl = TEMPLATES.map(function(t,i){ return '<button data-act="tpl" data-i="'+i+'">'+esc(t.label)+'</button>'; }).join("");
@@ -2833,8 +2934,8 @@ function renderEditor(){
     + '    <div class="statuses">'+evs+'</div>'
     + '    <textarea data-path="prevHwText" placeholder="예) 1. 단어 19~21 암기&#10;2. 헤커스 영문법 Ch.3" style="min-height:46px;margin-top:6px">'+esc(e.prevHwText)+'</textarea>'
     +     prevHint + '</div>'
-    + '  <div class="field"><label>오늘 숙제 <span class="muted" style="text-transform:none;letter-spacing:0">— 책 이름은 자동, 했다/안 했다만 누르세요</span></label>'+hw
-    + '    <button class="add" data-act="hwResetBooks">↻ 교재에 맞춰 다시 맞추기</button></div>'
+    + '  <div class="field"><label>오늘 숙제 <span class="muted" style="text-transform:none;letter-spacing:0">— 항목은 고정, 완료 정도만 누르세요</span></label>'+hwTools+hw
+    + '    <button class="add" data-act="hwResetBooks">↻ 숙제 초기화</button></div>'
     + '  <div class="field"><label>데일리 테스트 <span class="count-pill">'+e.tests.length+' / 4</span></label>'
     + '    <div class="quick">'+chips+'</div>'
     + '    <div class="test-grid"><span class="test-headcell">영역</span><span class="test-headcell">총</span><span class="test-headcell">맞음</span><span class="test-headcell">점수</span><span></span></div>'
@@ -2869,8 +2970,18 @@ function cleanLessons(){
     return String(l.book||"").trim()!=="" || String(l.detail||"").trim()!=="";
   });
 }
+/* 리포트에 실리는 숙제: 상태(완료/일부완료/미완료)가 정해진 항목, 또는 직접 적어 넣은 항목 */
 function cleanHomework(){
-  return (entry.homework||[]).filter(function(h){ return String(h.text||"").trim()!==""; });
+  return (entry.homework||[]).filter(function(h){
+    var t = String(h.text||"").trim();
+    if(!t) return false;
+    if(hwStateOf(h)) return true;
+    return !isFixedHomework(h);      /* 고정 3항목은 누르기 전에는 카드에 올리지 않는다 */
+  });
+}
+function hwBadgeHtml(h){
+  var st = hwStateOf(h);
+  return st ? '<span class="hw-badge hw-badge--'+st+'">'+HW_STATES[st]+'</span>' : "";
 }
 function tagsOf(l){
   if(Array.isArray(l.tags)) return l.tags.filter(Boolean);
@@ -2922,9 +3033,9 @@ function renderPreview(){
       + tags + '</li>';
   }).join("");
   var hw = cleanHomework().map(function(h){
-    return '<li class="check'+(h.done?" is-done":"")+'"><span class="box"></span>'
+    return '<li class="check hw-'+hwStateOf(h)+'"><span class="box"></span>'
       + '<span class="label">'+esc(h.text)+(String(h.note||"").trim()?'<small>'+esc(h.note)+'</small>':"")+'</span>'
-      + '<span class="hw-flag">'+(h.done?"했다":"안 했다")+'</span></li>';
+      + hwBadgeHtml(h)+'</li>';
   }).join("");
   var hasNote = String(entry.noteLead||"").trim() || String(entry.noteBody||"").trim();
 
@@ -2946,7 +3057,7 @@ function renderPreview(){
     +   '</section>'
     +   prevHwHtml()
     +   '<section class="card"><h2 class="card-title">오늘 숙제 <span class="en">Homework</span></h2>'
-    +     (hw? '<ul class="checks">'+hw+'</ul>' : '<p class="empty">숙제를 입력해 주세요.</p>')
+    +     (hw? '<ul class="checks">'+hw+'</ul>' : '<p class="empty">아직 숙제 상태를 고르지 않았습니다.</p>')
     +     (String(entry.homeworkNote||"").trim()? '<p class="check-note">'+esc(entry.homeworkNote)+'</p>' : "")
     +   '</section>'
     +   tilesHtml()
@@ -2992,7 +3103,10 @@ function buildText(){
   L.push("");
   L.push("▸ 오늘 숙제");
   var hw = cleanHomework();
-  if(hw.length){ hw.forEach(function(h){ L.push((h.done?"☑ ":"☐ ")+h.text+" — "+(h.done?"했다":"안 했다")+(String(h.note||"").trim()?" ("+h.note+")":"")); }); }
+  if(hw.length){ hw.forEach(function(h){
+      var st = hwStateOf(h);
+      L.push("· "+h.text+(st ? " "+HW_STATES[st] : "")+(String(h.note||"").trim()?" ("+h.note+")":""));
+    }); }
   else{ L.push("· (미입력)"); }
   if(String(entry.homeworkNote||"").trim()) L.push(entry.homeworkNote);
   var ts = visibleTiles();
@@ -3036,11 +3150,11 @@ function buildReportHTML(url){
   }).join("");
 
   var hwHtml = cleanHomework().map(function(h){
-    return '<li class="check'+(h.done?" is-done":"")+'"><span class="box" aria-hidden="true"></span>'
+    return '<li class="check hw-'+hwStateOf(h)+'"><span class="box" aria-hidden="true"></span>'
       + '<span class="label">'+esc(h.text)
       + (String(h.note||"").trim() ? '<small>'+esc(h.note)+'</small>' : "")
       + '</span>'
-      + '<span class="hw-flag">'+(h.done?"했다":"안 했다")+'</span></li>';
+      + hwBadgeHtml(h)+'</li>';
   }).join("");
 
   var lead = String(entry.noteLead||"").trim();
@@ -3172,17 +3286,41 @@ function pill(ctx,text,x,y,opt){
   ctx.restore();
   return pw;
 }
-function drawCheckBox(ctx,x,y,done){
+function drawCheckBox(ctx,x,y,state){
   ctx.save();
   roundRect(ctx,x,y,18,18,5);
-  if(done){ ctx.fillStyle=NAVY; ctx.fill(); ctx.strokeStyle=NAVY; }
+  if(state==="done"){ ctx.fillStyle="#2f6a45"; ctx.fill(); ctx.strokeStyle="#2f6a45"; }
+  else if(state==="partial"){ ctx.fillStyle="#fdf3dd"; ctx.fill(); ctx.strokeStyle="#d8b263"; }
+  else if(state==="none"){ ctx.fillStyle="#fdf7f5"; ctx.fill(); ctx.strokeStyle="#e3b8b0"; }
   else { ctx.fillStyle="#fff"; ctx.fill(); ctx.strokeStyle="#d7d1c3"; }
   ctx.lineWidth=1.5; ctx.stroke();
-  if(done){
+  if(state==="done"){
     ctx.beginPath(); ctx.moveTo(x+4.8,y+9.6); ctx.lineTo(x+7.6,y+13); ctx.lineTo(x+13.4,y+5.4);
     ctx.strokeStyle="#fff"; ctx.lineWidth=2; ctx.lineCap="round"; ctx.lineJoin="round"; ctx.stroke();
+  }else if(state==="partial"){
+    ctx.beginPath(); ctx.moveTo(x+5,y+9.5); ctx.lineTo(x+13,y+9.5);
+    ctx.strokeStyle="#b5852a"; ctx.lineWidth=2; ctx.lineCap="round"; ctx.stroke();
   }
   ctx.restore();
+}
+/* 숙제 상태 배지 — 오른쪽 끝에 붙여 그린다. 그린 폭을 돌려준다. */
+var HW_PNG = {
+  done:    {text:"완료",    fg:"#2f6a45", bg:"#e6f1e9", bd:"#d0e4d6"},
+  partial: {text:"일부완료", fg:"#946f1d", bg:"#fdf3dd", bd:"#f0ddb6"},
+  none:    {text:"미완료",   fg:"#a5413a", bg:"#f8ebe8", bd:"#eed3cd"}
+};
+function drawHwBadge(ctx,right,y,state){
+  var info = HW_PNG[state];
+  if(!info) return 0;
+  setFont(ctx,10.5,700);
+  var h = 19, w = Math.ceil(ctx.measureText(info.text).width) + 15;
+  var x = right - w;
+  roundRect(ctx,x,y,w,h,9.5); ctx.fillStyle=info.bg; ctx.fill();
+  ctx.strokeStyle=info.bd; ctx.lineWidth=1; ctx.stroke();
+  ctx.fillStyle=info.fg; ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.fillText(info.text, x+w/2, y+h/2+0.5);
+  ctx.textAlign="left"; ctx.textBaseline="alphabetic";
+  return w;
 }
 
 function drawReport(ctx,H){
@@ -3423,28 +3561,19 @@ function drawReport(ctx,H){
   var hw = cleanHomework();
   if(!hw.length){
     setFont(ctx,13,400); ctx.fillStyle="#b3ab99";
-    ctx.fillText("숙제를 입력해 주세요.", c.x, cy+12);
+    ctx.fillText("아직 숙제 상태를 고르지 않았습니다.", c.x, cy+12);
     cy += 26;
   }else{
     hw.forEach(function(h){
-      drawCheckBox(ctx, c.x, cy-13, !!h.done);
+      var st = hwStateOf(h) || "";
+      var bw = st ? drawHwBadge(ctx, c.x+c.w, cy-14, st) : 0;
+      drawCheckBox(ctx, c.x, cy-13, st);
       setFont(ctx,13.5,400);
-      ctx.fillStyle = h.done ? "#9aa1ad" : "#1d2433";
-      var tx = c.x+27, tw = c.w-27-54;
+      ctx.fillStyle = st==="done" ? "#5c6472" : (st==="none" ? "#6a7280" : "#1d2433");
+      var tx = c.x+27, tw = c.w-27-(bw ? bw+10 : 0);
       var lines = wrap(ctx,h.text,tw);
       lines.forEach(function(L,idx){ ctx.fillText(L, tx, cy + idx*21); });
-      if(h.done && lines.length){
-        var lw = ctx.measureText(lines[lines.length-1]).width;
-        ctx.save(); ctx.strokeStyle="#c9cfd8"; ctx.lineWidth=1;
-        var ly = cy + (lines.length-1)*21 - 4;
-        ctx.beginPath(); ctx.moveTo(tx,ly); ctx.lineTo(tx+lw,ly); ctx.stroke(); ctx.restore();
-      }
       cy += (lines.length-1)*21 + 21;
-      setFont(ctx,11,700);
-      ctx.fillStyle = h.done ? "#2f6a45" : "#a9832f";
-      ctx.textAlign = "right";
-      ctx.fillText(h.done?"했다":"안 했다", c.x+c.w, cy-21);
-      ctx.textAlign = "left";
       if(String(h.note||"").trim()){
         setFont(ctx,11,400); ctx.fillStyle=MUTED;
         ctx.fillText(h.note, tx, cy);
@@ -4528,12 +4657,17 @@ function init(){
       commit(); renderEditor();
     }else if(act==="hwSet"){
       var hi = Number(b.getAttribute("data-i"));
-      if(entry.homework[hi]) entry.homework[hi].done = b.getAttribute("data-v")==="1";
+      var hv = b.getAttribute("data-v");
+      if(entry.homework[hi]) entry.homework[hi].state = (hwStateOf(entry.homework[hi])===hv) ? "" : hv;
       commit(true); renderEditor(); renderList();
+    }else if(act==="hwAllDone"){
+      (entry.homework||[]).forEach(function(h){ h.state = "done"; });
+      commit(true); renderEditor(); renderList();
+      toast("오늘 숙제를 모두 완료로 표시했습니다");
     }else if(act==="hwResetBooks"){
-      entry.homework = bookHomework(ui.name);
+      entry.homework = defaultHomework();
       commit(true); renderEditor();
-      toast("교재에 맞게 숙제를 다시 맞췄습니다");
+      toast("숙제 항목을 노트정리·온라인·워크북으로 초기화했습니다");
     }else if(act==="addTest"){
       if(entry.tests.length>=4){ toast("테스트는 4개까지 넣을 수 있습니다"); return; }
       entry.tests.push({label:"",total:"",correct:"",value:"",unit:"",note:""}); commit(); renderEditor();

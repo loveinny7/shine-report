@@ -1,5 +1,5 @@
 /* 샤인영어 리포트 데스크 — 최소 서비스 워커 (network-first, 오프라인엔 캐시) */
-var CACHE = "shine-desk-v6";
+var CACHE = "shine-desk-v7";
 var SHELL = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 
 self.addEventListener("install", function(e){
@@ -16,8 +16,10 @@ self.addEventListener("fetch", function(e){
   var url;
   try{ url = new URL(req.url); }catch(err){ return; }
   if(url.origin !== location.origin) return;   /* GitHub API 등 외부 요청은 건드리지 않는다 */
+  /* 화면(index.html)은 HTTP 캐시도 건너뛰고 항상 새로 받아 온다 — 폰에 옛 화면이 남지 않게 */
+  var isPage = req.mode === "navigate" || /\.html?$/.test(url.pathname) || /\/desk\/?$/.test(url.pathname);
   e.respondWith(
-    fetch(req).then(function(res){
+    fetch(req, isPage ? {cache:"reload"} : undefined).then(function(res){
       if(res && res.ok){
         var copy = res.clone();
         caches.open(CACHE).then(function(c){ c.put(req, copy); }).catch(function(){});

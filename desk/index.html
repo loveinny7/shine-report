@@ -106,6 +106,8 @@ textarea{resize:vertical;line-height:1.6;min-height:62px}
 .test-grid input{padding:5px 5px;font-size:12px;text-align:center}
 .test-grid input[data-path$=".label"]{text-align:left;padding-left:7px}
 .test-grid .score-cell{background:#f8f5ec;color:var(--gold-strong);font-weight:800}
+.test-grid .count-cell{display:block;padding:5px 2px;border-radius:6px;background:#f8f5ec;color:var(--gold-strong);
+  font-size:11px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .test-grid .test-headcell{font-size:9.5px;font-weight:700;letter-spacing:.03em;color:#a99f88;text-transform:uppercase;text-align:center;padding-bottom:1px}
 .test-grid .test-headcell:first-child{text-align:left;padding-left:7px}
 
@@ -1827,7 +1829,11 @@ var PREV_EVAL = {
   x:{mark:"×", status:"못 해왔어요", cls:"x", bg:"#f8ebe8", bd:"#f0d6d0", fg:"#b4453b"}
 };
 var PREV_KEYS = ["","o","t","x"];
-var TEST_AREAS = ["단어","어휘","문법","독해"];
+var TEST_AREAS = ["단어","어휘","문법","독해"];   /* 데일리 테스트 퀵칩 — 새 리포트엔 자동으로 안 들어가고, 필요할 때 눌러서 넣는다 */
+var COUNT_TEST_LABEL = /^(단어|어휘)/;   /* 이 라벨은 점수 대신 ‘맞은 개수 / 전체 개수’로 보여 준다 */
+function countTestLabel(label){
+  return COUNT_TEST_LABEL.test(String(label==null?"":label).replace(/\s+/g,""));
+}
 var TEMPLATES = [
   {label:"칭찬 · 성취", lead:"오늘 집중도가 정말 좋았어요.",
    body:"수업 내내 문제를 끝까지 붙들고 스스로 고쳐 나가는 모습이 인상적이었습니다. 어휘 정확도가 눈에 띄게 올라서 다음 단계로 넘어가도 좋겠습니다."},
@@ -2615,6 +2621,27 @@ function purgeLegacyHomework(){
   });
   return any;
 }
+/* 데일리 테스트에서 걷어낸 단어·어휘 줄인지 — 점수·메모가 비어 있는 기본 줄만 해당한다 */
+function isLegacyTestRow(t){
+  if(!t || typeof t !== "object") return true;
+  if(!countTestLabel(t.label)) return false;
+  /* 사용자가 직접 넣은 값이 하나라도 있으면 과거 기록으로 보고 남긴다 */
+  return !(String(t.total||"").trim() || String(t.correct||"").trim()
+        || String(t.value||"").trim() || String(t.unit||"").trim() || String(t.note||"").trim());
+}
+/* 저장된 리포트에서 빈 단어·어휘 테스트 줄을 걷어낸다 (점수 넣은 기록은 그대로) */
+function purgeLegacyTests(){
+  var any = false;
+  Object.keys(store.entries||{}).forEach(function(d){
+    Object.keys(store.entries[d]||{}).forEach(function(n){
+      var e = store.entries[d][n];
+      if(!e || !Array.isArray(e.tests)) return;
+      var next = e.tests.filter(function(t){ return !isLegacyTestRow(t); });
+      if(next.length !== e.tests.length){ e.tests = next; any = true; }
+    });
+  });
+  return any;
+}
 function defaultEntry(st, date, status){
   var autoType = weekdayType(date);
   var autoBook = autoType ? bookSetting(st.name, autoType) : "";
@@ -2650,10 +2677,7 @@ function defaultEntry(st, date, status){
     nextClass: "",
     homework: hw,
     homeworkNote: "",
-    tests: [
-      {label:"단어", total:"", correct:"", value:"", unit:"", note:""},
-      {label:"어휘", total:"", correct:"", value:"", unit:"", note:""}
-    ],
+    tests: [],   /* 데일리 테스트는 빈 채로 시작 — 단어·어휘도 퀵칩이나 [+ 테스트 추가]로 넣는다 */
     parentPhone: String((store.phones && store.phones[st.name]) || ""),
     photos: [],
     noteLead: STATUS_LEAD[status||"good"],
@@ -2700,6 +2724,7 @@ function normalizeEntry(e){
     if(t.label==null) t.label = "";
     if(t.note==null) t.note = "";
   });
+  e.tests = e.tests.filter(function(t){ return !isLegacyTestRow(t); });
   if(!Array.isArray(e.photos)) e.photos = [];
   e.photos = e.photos.filter(function(p){
     return p && typeof p === "object" && /^data:image\//.test(String(p.src || ""));
@@ -2724,8 +2749,23 @@ function testView(t){
   var hasRatio = totalRaw!=="" && correctRaw!=="" && tot!==null && tot>0 && cor!==null && cor>=0;
   var computed = hasRatio ? Math.round(cor/tot*100) : null;
   var score = String(t.value==null?"":t.value).trim();
-  var shown = score!=="" ? score : (computed!==null ? String(computed) : "");
   var rawUnit = String(t.unit==null?"":t.unit).trim();
+  var label = String(t.label==null?"":t.label).trim() || "테스트";
+  var note = String(t.note==null?"":t.note).trim();
+  /* 단어·어휘는 100점 환산 대신 ‘맞은 개수 / 전체 개수’ 그대로 (예: 27 / 30) */
+  if(countTestLabel(label)){
+    if(hasRatio){
+      return {label:label, score:String(cor)+" / "+String(tot), unit:"", sub:"",
+              pct:Math.max(0, Math.min(100, cor/tot*100)), note:note, ratio:true, count:true};
+    }
+    if(cor!==null){
+      return {label:label, score:String(cor), unit:"개", sub:"", pct:null, note:note, ratio:false, count:true};
+    }
+    /* 과거에 점수만 적어 둔 기록은 그대로 보여 준다 */
+    return {label:label, score:score, unit:(score!=="" ? (rawUnit||"점") : ""), sub:"",
+            pct:null, note:note, ratio:false, count:true};
+  }
+  var shown = score!=="" ? score : (computed!==null ? String(computed) : "");
   var dispUnit = hasRatio ? "점" : (rawUnit || (shown!=="" ? "점" : ""));
   var pct = null;
   if(hasRatio){ pct = Math.max(0, Math.min(100, cor/tot*100)); }
@@ -2746,6 +2786,7 @@ function testView(t){
 function testAutoScore(i){
   var t = entry && entry.tests && entry.tests[i];
   if(!t) return;
+  if(countTestLabel(t.label)) return;   /* 단어·어휘는 개수 입력 — 점수로 환산하지 않는다 */
   var totalRaw = String(t.total==null?"":t.total).trim();
   var correctRaw = String(t.correct==null?"":t.correct).trim();
   var tot = numOf(totalRaw), cor = numOf(correctRaw);
@@ -2918,12 +2959,23 @@ function renderHwBox(){
     + (entry.homework||[]).map(function(h,i){ return rowHomework(i,h); }).join("")
     + '<button class="add" data-act="hwResetBooks">↻ 숙제 초기화</button>';
 }
+/* 단어·어휘 줄의 작은 미리보기 — 맞은 개수/전체 개수 */
+function testCountCompact(t){
+  if(!t) return "";
+  var tot = numOf(t.total), cor = numOf(t.correct);
+  if(tot!==null && tot>0 && cor!==null && cor>=0) return cor+"/"+tot;
+  if(cor!==null) return String(cor);
+  return "";
+}
 function rowTest(i, t){
-  return '<div class="test-grid">'
+  var isCount = countTestLabel(t.label);
+  return '<div class="test-grid'+(isCount?" count":"")+'">'
     + '<input type="text" data-path="tests.'+i+'.label" value="'+esc(t.label||"")+'" placeholder="영역">'
-    + '<input type="text" inputmode="numeric" data-path="tests.'+i+'.total" value="'+esc(t.total||"")+'" placeholder="–">'
-    + '<input type="text" inputmode="numeric" data-path="tests.'+i+'.correct" value="'+esc(t.correct||"")+'" placeholder="–">'
-    + '<input type="text" inputmode="numeric" class="score-cell" data-path="tests.'+i+'.value" value="'+esc(t.value||"")+'" placeholder="자동" title="총 문항·맞은 수를 넣으면 자동 계산됩니다 (직접 고쳐도 됩니다)">'
+    + '<input type="text" inputmode="numeric" data-path="tests.'+i+'.total" value="'+esc(t.total||"")+'" placeholder="–" title="전체 개수">'
+    + '<input type="text" inputmode="numeric" data-path="tests.'+i+'.correct" value="'+esc(t.correct||"")+'" placeholder="–" title="맞은 개수">'
+    + (isCount
+        ? '<span class="count-cell" title="맞은 개수 / 전체 개수로 표시됩니다">'+esc(testCountCompact(t)||"–")+'</span>'
+        : '<input type="text" inputmode="numeric" class="score-cell" data-path="tests.'+i+'.value" value="'+esc(t.value||"")+'" placeholder="자동" title="총 문항·맞은 수를 넣으면 자동 계산됩니다 (직접 고쳐도 됩니다)">')
     + '<button class="del" data-act="delTest" data-i="'+i+'" title="삭제">✕</button></div>';
 }
 
@@ -3013,9 +3065,9 @@ function renderEditorNow(){
     + '    <button class="add" data-act="hwResetBooks">↻ 숙제 초기화</button></div></div>'
     + '  <div class="field"><label>데일리 테스트 <span class="count-pill">'+e.tests.length+' / 4</span></label>'
     + '    <div class="quick">'+chips+'</div>'
-    + '    <div class="test-grid"><span class="test-headcell">영역</span><span class="test-headcell">총</span><span class="test-headcell">맞음</span><span class="test-headcell">점수</span><span></span></div>'
+    + '    <div class="test-grid"><span class="test-headcell">영역</span><span class="test-headcell">총</span><span class="test-headcell">맞음</span><span class="test-headcell">결과</span><span></span></div>'
     +     tests + '<button class="add" data-act="addTest">+ 테스트 추가</button>'
-    + '    <p class="muted" style="margin:5px 0 0">총 문항과 맞은 수를 넣으면 100점 환산 점수가 바로 계산됩니다 (점수는 직접 고쳐도 됩니다).</p></div>'
+    + '    <p class="muted" style="margin:5px 0 0">총 문항과 맞은 수를 넣으면 100점 환산 점수가 바로 계산됩니다 (점수는 직접 고쳐도 됩니다). 단어·어휘는 <b>맞은 개수 / 전체 개수</b>로 표시됩니다.</p></div>'
     + '  <div class="field"><label>단어 시험지 사진 <span class="count-pill">'+((e.photos||[]).length)+'장</span></label>'
     +     photoFieldHtml(e)
     + '</div>'
@@ -4584,6 +4636,7 @@ function setPath(obj,path,val){
 function init(){
   loadStore();
   if(purgeLegacyHomework()) persist();
+  if(purgeLegacyTests()) persist();
   seedStudentBooks();
   adminHydrate();
   document.getElementById("dateInput").value = ui.date;
@@ -4638,6 +4691,14 @@ function init(){
       else if(ui.bookOpenName === ui.name) ui.bookOpenName = "";
     }
   }, true);
+  ed.addEventListener("change", function(e){
+    /* 테스트 영역 이름을 직접 고쳐 단어·어휘(개수형)가 되거나 풀리면 줄 모양을 다시 그린다 */
+    var el = e.target;
+    if(!el || !el.dataset || !/^tests\.\d+\.label$/.test(el.dataset.path||"")) return;
+    var grid = el.closest ? el.closest(".test-grid") : null;
+    var scoreRow = !!(grid && grid.querySelector('input[data-path$=".value"]'));
+    if(scoreRow === countTestLabel(el.value)) renderEditor();
+  });
   ed.addEventListener("input", function(e){
     var el = e.target;
     if(el.dataset && el.dataset.book){ setBookSetting(ui.name, el.dataset.book, el.value); return; }
@@ -4658,6 +4719,10 @@ function init(){
       testAutoScore(ti);
       var scEl = ed.querySelector('[data-path="tests.'+ti+'.value"]');
       if(scEl) scEl.value = String((entry.tests[ti] && entry.tests[ti].value)||"");
+      /* 단어·어휘 줄은 옆의 작은 개수 미리보기도 같이 고친다 */
+      var rowEl = el.closest ? el.closest(".test-grid") : null;
+      var ccEl = rowEl ? rowEl.querySelector(".count-cell") : null;
+      if(ccEl && entry.tests[ti]) ccEl.textContent = testCountCompact(entry.tests[ti]) || "–";
     }
     if(el.dataset.path==="lessons" ) {}
     commit(true);

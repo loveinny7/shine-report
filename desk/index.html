@@ -47,6 +47,12 @@ button{font-family:inherit}
 .brand i{width:3px;height:3px;border-radius:50%;background:rgba(200,162,82,.9);display:inline-block}
 .panel-head h1{margin:9px 0 3px;font-size:20px;font-weight:800;letter-spacing:-.035em}
 .panel-head .sub{margin:0;font-size:11.5px;color:rgba(255,255,255,.6)}
+.panel-head .build-line{margin-top:3px;font-size:11px;color:rgba(255,255,255,.42)}
+.panel-head .build-line button{background:none;border:0;padding:0;font:inherit;color:rgba(255,255,255,.72);
+  text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.test-sum{display:flex;flex-wrap:wrap;gap:3px 12px;margin:7px 0 0;font-size:12px;color:#4c5464}
+.test-sum .ts b{font-weight:800;color:#1b2a4a}
+.test-sum .ts em{font-style:normal;color:#a99f88;margin-left:3px}
 .today-bar{display:flex;align-items:center;gap:10px;margin-top:13px;flex-wrap:wrap}
 .today-bar label{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:600;color:rgba(255,255,255,.72)}
 .today-bar input[type=date]{font-family:inherit;font-size:12.5px;font-weight:600;color:#1b2a4a;background:#fff;border:0;border-radius:8px;padding:5px 8px;color-scheme:light}
@@ -422,6 +428,7 @@ body.locked .diagview{display:none!important}
 .draft-item .di-main{flex:1;min-width:0}
 .draft-item .di-main b{display:block;font-size:13px;letter-spacing:-.02em}
 .draft-item .di-main em{display:block;font-style:normal;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.draft-item .di-main em.di-test{color:#8a6f26;font-weight:700}
 .draft-item button{border:1px solid #d7d0c0;background:#fff;color:#3c4453;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}
 .draft-item button.load{background:var(--navy);border-color:var(--navy);color:#fff}
 .draft-item button.delDraft{color:#b4453b;border-color:#e8d3cf}
@@ -676,6 +683,7 @@ body.locked .gate{display:flex}
       <div class="brand"><span>SHINE ENGLISH</span><i></i><span>샤인영어</span></div>
       <h1>일간 리포트 생성기</h1>
       <p class="sub">학생 58명 + 테스트 1명 명렬표 내장 · 입력은 이 브라우저에 저장되고, 임시저장은 폰↔PC로 이어집니다</p>
+      <p class="sub build-line"><span id="buildTag">화면 v13</span> · <button type="button" id="btnFresh" title="폰에 옛 화면이 남아 있을 때 한 번 누르면 새 판으로 바뀝니다">최신 화면 불러오기</button></p>
       <div class="today-bar">
         <label>날짜 <input type="date" id="dateInput"></label>
         <span class="sent-count" id="sentCount">오늘 발송 0 / 59</span>
@@ -2967,6 +2975,21 @@ function testCountCompact(t){
   if(cor!==null) return String(cor);
   return "";
 }
+/* 테스트 줄 아래 요약(단어 37 / 48 · 31~32일)을 다시 그린다 — 줄을 고칠 때 같이 바뀌게 */
+function refreshTestSum(){
+  var el = document.getElementById("testSum");
+  if(!el || !entry) return;
+  var html = (entry.tests||[]).filter(function(t){
+    return String(t.total||"").trim()!=="" || String(t.correct||"").trim()!==""
+        || String(t.value||"").trim()!=="" || String(t.note||"").trim()!=="";
+  }).map(function(t){
+    var v = testView(t);
+    return '<span class="ts"><b>'+esc(v.label)+'</b> '+esc(v.score || "–")+esc(v.unit||"")
+      + (v.note ? '<em>'+esc(v.note)+'</em>' : '')+'</span>';
+  }).join("");
+  el.innerHTML = html;
+  el.hidden = !html;
+}
 function rowTest(i, t){
   var isCount = countTestLabel(t.label);
   return '<div class="test-grid'+(isCount?" count":"")+'">'
@@ -3030,6 +3053,12 @@ function renderEditorNow(){
   var hw = e.homework.map(function(h,i){ return rowHomework(i,h); }).join("");
   var hwTools = hwToolsHtml();
   var tests = e.tests.map(function(t,i){ return rowTest(i,t); }).join("");
+  /* 줄 아래에 한 번 더 — 사진만 보이고 개수가 안 보이는 일이 없도록 */
+  var testSum = visibleTiles().map(function(t){
+    var v = testView(t);
+    return '<span class="ts"><b>'+esc(v.label)+'</b> '+esc(v.score || "–")+esc(v.unit||"")
+      + (v.note ? '<em>'+esc(v.note)+'</em>' : '')+'</span>';
+  }).join("");
   var quick = QUICK_DETAIL.map(function(q){ return '<button data-act="quick" data-q="'+esc(q)+'">+ '+esc(q)+'</button>'; }).join("");
   var tpl = TEMPLATES.map(function(t,i){ return '<button data-act="tpl" data-i="'+i+'">'+esc(t.label)+'</button>'; }).join("");
   /* 학년 선택지 — 실제 명단에 쓰는 값(초5·초6 포함)을 그대로 고를 수 있게 한다 */
@@ -3067,6 +3096,7 @@ function renderEditorNow(){
     + '    <div class="quick">'+chips+'</div>'
     + '    <div class="test-grid"><span class="test-headcell">영역</span><span class="test-headcell">총</span><span class="test-headcell">맞음</span><span class="test-headcell">결과</span><span></span></div>'
     +     tests + '<button class="add" data-act="addTest">+ 테스트 추가</button>'
+    +     (testSum ? '<p class="test-sum" id="testSum">'+testSum+'</p>' : '')
     + '    <p class="muted" style="margin:5px 0 0">총 문항과 맞은 수를 넣으면 100점 환산 점수가 바로 계산됩니다 (점수는 직접 고쳐도 됩니다). 단어·어휘는 <b>맞은 개수 / 전체 개수</b>로 표시됩니다.</p></div>'
     + '  <div class="field"><label>단어 시험지 사진 <span class="count-pill">'+((e.photos||[]).length)+'장</span></label>'
     +     photoFieldHtml(e)
@@ -3958,6 +3988,50 @@ var PUBLISH = {
 var PUB_ID_CHARS = "abcdefghjkmnpqrstuvwxyz23456789";
 var pubBusy = false;
 
+/* ============================================================
+   0-B. 화면 판 번호 · 옛 화면 자동 갱신
+   ------------------------------------------------------------
+   폰이 이전 판 화면을 띄운 채로 남아 있으면 새로 넣은 칸(데일리 테스트
+   개수 표시 등)이 안 보인다. 배포된 판(version.json)과 지금 그려진 판이
+   다르면 스스로 한 번 새로 불러와, 옛 화면에 갇히지 않게 한다.
+   ============================================================ */
+var BUILD = "v13";
+var freshBusy = false;
+var lastTypedAt = 0;   /* 마지막으로 글자를 넣은 시각 — 입력 중에는 화면을 갈아엎지 않는다 */
+document.addEventListener("input", function(){ lastTypedAt = Date.now(); }, true);
+function freshReload(){
+  if(freshBusy) return;
+  freshBusy = true;
+  try{
+    var last = Number(sessionStorage.getItem("shineFreshAt")||0);
+    if(Date.now() - last < 15000){ freshBusy = false; return; }   /* 연속 새로고침 방지 */
+    sessionStorage.setItem("shineFreshAt", String(Date.now()));
+  }catch(e){}
+  /* ?fresh= 를 붙여 HTTP 캐시까지 건너뛰고 받아 온다 */
+  try{ location.replace(location.pathname + "?fresh=" + Date.now()); }
+  catch(e){ freshBusy = false; }
+}
+function freshTyping(){
+  var a = document.activeElement;
+  var isField = !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName||""));
+  /* 칸에 초점이 있어도 실제로 타이핑 중일 때(5초 안에 입력)만 기다린다 */
+  return isField && (Date.now() - lastTypedAt < 5000);
+}
+async function checkFresh(){
+  try{
+    var res = await fetch("version.json?ts=" + Date.now(), {cache:"no-store"});
+    if(!res || !res.ok) return;
+    var j = await res.json();
+    var nb = j && j.build ? String(j.build) : "";
+    if(!nb || nb === BUILD) return;
+    if(freshTyping()){        /* 입력 중이면 방해하지 않고, 다음 기회에 바꾼다 */
+      setTimeout(checkFresh, 8000);
+      return;
+    }
+    freshReload();
+  }catch(e){}
+}
+
 function getToken(){ try{ return localStorage.getItem(PUBLISH.keyStore)||""; }catch(e){ return ""; } }
 function setToken(t){ try{ localStorage.setItem(PUBLISH.keyStore, t); return true; }catch(e){ return false; } }
 function clearToken(){ try{ localStorage.removeItem(PUBLISH.keyStore); }catch(e){} }
@@ -4484,8 +4558,18 @@ function renderDraftList(){
     var thumb = ps.length ? '<span class="di-thumb"><img src="'+esc(ps[0].src)+'" alt=""></span>' : "";
     var meta = [dateLabel(d.date||""), fmtDraftTime(d.updatedAt), (ps.length ? "사진 "+ps.length+"장" : "사진 없음")].filter(Boolean).join(" · ");
     var lead = String(e.noteLead||"").trim();
+    /* 테스트 개수도 목록에서 바로 보이게 (불러오기 전에 숫자를 확인할 수 있게) */
+    var tline = ((e.tests)||[]).filter(function(t){
+      return t && (String(t.total||"").trim()!=="" || String(t.correct||"").trim()!==""
+            || String(t.value||"").trim()!=="" || String(t.note||"").trim()!=="");
+    }).map(function(t){
+      var v = testView(t);
+      return v.label + " " + (v.score || "–") + (v.unit||"");
+    }).join(" · ");
     return '<div class="draft-item">'+thumb
-      + '<span class="di-main"><b>'+esc(d.name||"")+'</b><em>'+esc(meta)+'</em><em>'+(lead ? esc(lead) : "한마디 미입력")+'</em></span>'
+      + '<span class="di-main"><b>'+esc(d.name||"")+'</b><em>'+esc(meta)+'</em>'
+      + (tline ? '<em class="di-test">'+esc(tline)+'</em>' : '')
+      + '<em>'+(lead ? esc(lead) : "한마디 미입력")+'</em></span>'
       + '<button type="button" class="load" data-draft-load="'+esc(k)+'">불러오기</button>'
       + '<button type="button" class="delDraft" data-draft-del="'+esc(k)+'">삭제</button></div>';
   }).join("");
@@ -4723,6 +4807,7 @@ function init(){
       var rowEl = el.closest ? el.closest(".test-grid") : null;
       var ccEl = rowEl ? rowEl.querySelector(".count-cell") : null;
       if(ccEl && entry.tests[ti]) ccEl.textContent = testCountCompact(entry.tests[ti]) || "–";
+      refreshTestSum();
     }
     if(el.dataset.path==="lessons" ) {}
     commit(true);
@@ -4899,6 +4984,39 @@ function init(){
   var startName = (store.lastStudent && studentByName(store.lastStudent)) ? store.lastStudent : STUDENTS[0].name;
   selectStudent(startName);
   adminLoad();
+}
+
+/* ============================================================
+   0-B2. 화면 판 확인 — 열쇠 화면에서도 돌아간다
+   ------------------------------------------------------------
+   열쇠를 다시 확인하는 중이거나 저장된 열쇠가 만료돼 게이트에 머무는
+   동안에도 옛 화면에 갇히지 않게, init()과 따로 띄운다.
+   ============================================================ */
+var freshBooted = false;
+function bootFresh(){
+  if(freshBooted) return;
+  freshBooted = true;
+  var tag = document.getElementById("buildTag");
+  if(tag) tag.textContent = "화면 " + BUILD;
+  var btn = document.getElementById("btnFresh");
+  if(btn) btn.addEventListener("click", function(){
+    if("serviceWorker" in navigator){
+      navigator.serviceWorker.getRegistrations().then(function(rs){
+        rs.forEach(function(r){ try{ r.unregister(); }catch(e){} });
+      }).catch(function(){});
+    }
+    try{ sessionStorage.removeItem("shineFreshAt"); }catch(e){}
+    freshReload();
+  });
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "visible") checkFresh();
+  });
+  if("serviceWorker" in navigator){
+    try{
+      navigator.serviceWorker.addEventListener("controllerchange", function(){ freshReload(); });
+    }catch(e){}
+  }
+  setTimeout(checkFresh, 1200);
 }
 /* ============================================================
    8-B2. 학생 데이터 (비공개 저장소 shine-admin-data/students.json)
@@ -5361,6 +5479,7 @@ async function bootGate(){
   }
 }
 document.addEventListener("DOMContentLoaded", bootGate);
+document.addEventListener("DOMContentLoaded", bootFresh);
 </script>
 </body>
 </html>

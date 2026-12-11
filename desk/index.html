@@ -2580,7 +2580,7 @@ function normalizeHomework(arr){
     var st = hwStateOf(h);
     if(!st && h.done===true) st = "done";         /* 예전 체크 표시는 '완료'로 */
     return {text:String(h.text==null?"":h.text), state:st, note:String(h.note==null?"":h.note)};
-  });
+  }).filter(function(h){ return String(h.text||"").trim() !== ""; });
   /* 공통 3항목은 항상 맨 위에 정해진 순서로 있게 한다 (직접 적은 항목은 그 아래) */
   HW_ITEMS.forEach(function(t,i){
     var has = out.some(function(h){ return String(h.text||"").trim() === t; });

@@ -242,6 +242,24 @@
   .foot a:hover{color:var(--navy)}
   .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
   @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} }
+
+  /* 인쇄·PDF 저장 */
+  @media print{
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    @page{margin:14mm}
+    body{background:#fff;font-size:12pt}
+    .topbar{border-bottom:1px solid #bbb}
+    section{padding:22pt 0}
+    .hero{padding-top:6pt}
+    .hero-grid{display:block}
+    .panel{margin-top:16pt;max-width:300px}
+    .panel-mark{max-width:110px}
+    .panel,.classes,.cls,.regular,.contact-card,.facts,.foot,.sol,.q{break-inside:avoid}
+    .wrap{max-width:none;padding:0}
+    .actions{gap:6pt}
+    .foot .wrap{display:block}
+    .foot p{margin-top:6pt}
+  }
 </style>
 </head>
 <body>

@@ -67,6 +67,9 @@
     letter-spacing:.2em;text-transform:uppercase;color:var(--gold-ink);margin-bottom:18px;
   }
   .kicker .dot{color:var(--gold);margin:0 7px}
+  .kicker .k-en{display:inline}
+  @media (max-width:639px){ .kicker .k-en{display:none} }
+  .kicker .kr{color:var(--gold-ink)}
   h1,h2,h3{margin:0;font-family:var(--serif);color:var(--navy);font-weight:600;letter-spacing:-.025em}
   h2{font-size:clamp(25px,4.4vw,38px);line-height:1.36}
   h3{font-size:clamp(20px,2.6vw,25px);line-height:1.42}
@@ -103,6 +106,8 @@
     font-size:11.5px;font-weight:700;letter-spacing:.18em;color:var(--gold-ink);
     border:1px solid var(--rule-strong);padding:3px 8px 2px;
   }
+  .hero-target .pipe{color:var(--rule-strong);margin:0 2px}
+  @media (max-width:560px){ .hero-target .pipe{display:none} }
   .actions{display:flex;flex-wrap:wrap;gap:10px}
   @media (max-width:520px){ .actions{flex-direction:column} .actions .btn{width:100%;justify-content:center} }
   .btn{
@@ -263,7 +268,7 @@
     <div class="wrap">
       <div class="hero-grid">
         <div>
-          <span class="kicker">Seoul National University <span class="dot">·</span> 영어교육과 출신 1인 원장 직강</span>
+          <span class="kicker"><span class="k-en">Seoul National University <span class="dot">·</span></span>서울대 영어교육과 출신 1인 원장 직강</span>
           <h1>
             <span class="brandline">샤인영어</span>
             강사 없이,<br>원장이 처음부터<br><span class="thin">끝까지 가르칩니다.</span>
@@ -275,7 +280,7 @@
           </p>
           <p class="hero-target">
             <span class="lbl">대상</span>
-            예비 초6(현 초5) ~ 중3 <span aria-hidden="true" style="color:var(--rule-strong)">|</span> 고등 준비 완성
+            예비 초6(현 초5) ~ 중3 <span class="pipe" aria-hidden="true">|</span> 고등 준비 완성
           </p>
           <div class="actions">
             <a class="btn btn--solid" href="sms:01077750590">

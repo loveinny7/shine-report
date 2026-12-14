@@ -73,7 +73,7 @@
   h1,h2,h3{margin:0;font-family:var(--sans);color:var(--navy);font-weight:800;letter-spacing:-.035em;text-wrap:balance}
   h2{font-size:clamp(25px,4.4vw,38px);line-height:1.36}
   h3{font-size:clamp(20px,2.6vw,25px);line-height:1.42}
-  .lede{font-size:clamp(16.5px,1.7vw,18.5px);line-height:1.85;color:var(--ink-soft);max-width:56ch}
+  .lede{font-size:clamp(16.5px,1.7vw,18.5px);line-height:1.85;color:var(--ink-soft);max-width:56ch;text-wrap:pretty}
   section{padding:56px 0;border-top:1px solid var(--rule)}
   @media (min-width:900px){ section{padding:96px 0} }
   .sec-head{max-width:66ch;margin-bottom:38px}
@@ -96,7 +96,7 @@
     letter-spacing:-.01em;color:var(--gold-ink);margin-bottom:.46em;
   }
   .hero h1 .thin{font-weight:400;color:var(--navy)}
-  .hero-lede{margin-bottom:22px}
+  .hero-lede{margin-bottom:22px;text-wrap:pretty}
   .hero-claim{
     max-width:48ch;margin:0;
     font-size:clamp(18.5px,2.05vw,21.5px);line-height:1.62;letter-spacing:-.03em;
@@ -131,11 +131,24 @@
     border:1px solid var(--rule-strong);background:var(--white);padding:22px;
   }
   @media (min-width:960px){ .panel{padding:26px 24px} }
-  .panel-mark{width:100%;max-width:150px;margin:0 auto 20px;border:1px solid var(--rule)}
-  .panel-list > div{padding:13px 0;border-top:1px solid var(--rule)}
-  .panel-list > div:first-child{border-top:0;padding-top:0}
-  .panel-list dt{font-family:var(--sans);font-size:15.5px;font-weight:700;color:var(--navy);line-height:1.45;letter-spacing:-.02em}
-  .panel-list dd{font-size:14.5px;color:var(--ink-soft);line-height:1.6;margin-top:3px}
+
+  /* 원장 약력 */
+  .panel-head{display:flex;align-items:center;gap:13px;padding-bottom:14px;border-bottom:1px solid var(--navy)}
+  .panel-head .mark{width:42px;height:42px;flex:none;border:1px solid var(--rule)}
+  .panel-eyebrow{display:block;font-family:var(--sans);font-size:10.5px;font-weight:700;letter-spacing:.24em;color:var(--gold-ink);line-height:1.3}
+  .panel-title{display:block;font-size:20px;font-weight:800;color:var(--navy);letter-spacing:-.02em;line-height:1.2;margin-top:4px}
+  .panel-title span{font-size:11.5px;font-weight:600;letter-spacing:.02em;color:var(--ink-soft);margin-left:8px}
+  .cred{list-style:none;margin:0;padding:2px 0 0}
+  .cred li{position:relative;padding:8px 0 8px 14px;font-size:13.6px;line-height:1.5;letter-spacing:-.02em;color:var(--ink)}
+  .cred li + li{border-top:1px solid var(--rule)}
+  .cred li::before{content:"";position:absolute;left:0;top:1.12em;width:6px;height:1px;background:var(--gold)}
+  .cred li b{font-weight:700;color:var(--navy)}
+
+  .panel-foot{margin-top:14px;padding-top:13px;border-top:1px solid var(--navy)}
+  .panel-list > div{padding:10px 0;border-top:1px solid var(--rule)}
+  .panel-list > div:first-child{border-top:0;padding-top:7px}
+  .panel-list dt{font-family:var(--sans);font-size:15px;font-weight:700;color:var(--navy);line-height:1.45;letter-spacing:-.02em}
+  .panel-list dd{font-size:14px;color:var(--ink-soft);line-height:1.6;margin-top:3px}
 
   /* ── 팩트 바 ───────────────────────────── */
   .facts{border-top:1px solid var(--rule);margin-top:40px}
@@ -183,7 +196,7 @@
   }
   @media (min-width:820px){ .sol .num{font-size:40px} }
   .sol h3{margin-bottom:10px}
-  .sol p{color:var(--ink-soft);font-size:17px;line-height:1.9;max-width:58ch}
+  .sol p{color:var(--ink-soft);font-size:17px;line-height:1.9;max-width:58ch;text-wrap:pretty}
 
   /* ── 정규반 ────────────────────────────── */
   .reg-spec{border:1px solid var(--navy);background:var(--white)}
@@ -255,10 +268,11 @@
     .topbar{border-bottom:1px solid #bbb}
     section{padding:22pt 0}
     .hero{padding-top:6pt}
-    .hero-grid{display:block}
-    .panel{margin-top:16pt;max-width:300px}
-    .panel-mark{max-width:110px}
+    .hero-grid{display:grid;grid-template-columns:minmax(0,1fr) 64mm;gap:7mm;align-items:start}
+    .panel{margin-top:0}
+    .panel-head .mark{width:26pt;height:26pt}
     .panel,.reg-spec,.reg-cls,.contact-card,.facts,.foot,.sol,.q{break-inside:avoid}
+    .sec-head{break-after:avoid}
     .wrap{max-width:none;padding:0}
     .actions{gap:6pt}
     .foot .wrap{display:block}
@@ -294,11 +308,11 @@
             강사 없이,<br>원장이 처음부터<br><span class="thin">끝까지 가르칩니다.</span>
           </h1>
           <p class="hero-lede">
-            서울대학교 영어교육과를 나와 중·고등학교에서 13년을 가르친 원장이 세운 학원입니다.
-            강사를 두지 않고, 초등부부터 중등부까지 전 반을 원장이 직접 가르칩니다.
+            서울대학교 영어교육과를 나와 중·고등학교에서 13년을 가르쳤습니다.
+            지금은 강사 없이 전 반을 직접 가르칩니다.
           </p>
           <p class="hero-claim">
-            대구 전체에서 서울대학교 영어교육과 출신 1인 원장 직강 학원은 샤인영어가 유일합니다.
+            서울대 영어교육과 출신 1인 원장 직강, 대구 전체에서 유일합니다.
           </p>
           <p class="hero-target">
             <span class="lbl">대상</span>
@@ -314,25 +328,43 @@
               010-7775-0590
             </a>
           </div>
-          <p class="hero-note">수업 중에는 전화를 받기 어렵습니다. 문자로 남겨주시면 확인 후 연락드립니다.</p>
+          <p class="hero-note">수업 중에는 전화가 어렵습니다. 문자 주시면 확인 후 연락드립니다.</p>
         </div>
 
-        <aside class="panel" aria-label="샤인영어 요약">
-          <img class="panel-mark" src="shine-shield.png" alt="샤인영어 휘장 로고" width="512" height="512">
-          <dl class="panel-list">
+        <aside class="panel" aria-label="원장 이정인 약력과 샤인영어 수업 요약">
+          <div class="panel-head">
+            <img class="mark" src="shine-shield.png" alt="샤인영어 휘장 로고" width="512" height="512">
             <div>
-              <dt>1인 원장 100% 직강</dt>
-              <dd>전 반을 원장이 직접 강의·첨삭</dd>
+              <span class="panel-eyebrow">원장 약력</span>
+              <span class="panel-title">이정인<span>원장</span></span>
             </div>
-            <div>
-              <dt>수업마다 학부모 리포트</dt>
-              <dd>단어·과제·수업 내용을 당일 전달</dd>
-            </div>
-            <div>
-              <dt>수성구 내신 정밀 대비</dt>
-              <dd>8개 중학교 기출·외부지문 분석</dd>
-            </div>
-          </dl>
+          </div>
+          <ul class="cred">
+            <li>대구시 교육청 영재반 출신</li>
+            <li>경북외국어고등학교 입학</li>
+            <li>경찰대학교 입학</li>
+            <li><b>서울대학교 사범대학 영어교육과 졸업</b></li>
+            <li>통번역대학원 석사 졸업</li>
+            <li>자사고·중학교 근무 경력 총 13년</li>
+            <li>중등 영어 정교사 1급</li>
+          </ul>
+          <div class="panel-foot">
+            <span class="panel-eyebrow">샤인영어의 수업</span>
+            <dl class="panel-list">
+              <div>
+                <dt>1인 원장 100% 직강</dt>
+                <dd>전 반을 원장이 직접 강의·첨삭</dd>
+              </div>
+              <div>
+                <dt>수업마다 학부모 리포트</dt>
+                <dd>단어·과제·수업 내용을 당일 전달</dd>
+              </div>
+              <div>
+                <dt>수성구 내신 정밀 대비</dt>
+                <dd>8개 중학교 기출·외부지문 분석</dd>
+              </div>
+            </dl>
+          </div>
         </aside>
       </div>
     </div>
@@ -365,7 +397,7 @@
       <div class="sec-head">
         <span class="kicker">Before You Decide</span>
         <h2>학부모님이 먼저<br class="m-br"> 확인하시는 세 가지</h2>
-        <p class="lede">설명이 좋은 학원보다, 아이가 끝까지 같은 사람에게 배우는 학원이 낫습니다. 샤인영어는 그 세 가지를 말이 아니라 운영 구조로 답합니다.</p>
+        <p class="lede">아이가 끝까지 같은 사람에게 배우는 학원이 낫습니다. 샤인영어는 세 가지를 말이 아니라 구조로 답합니다.</p>
       </div>
       <div class="qs">
         <div class="q">
@@ -374,14 +406,14 @@
         </div>
         <div class="q">
           <span class="qn">질문 02</span>
-          <p>수업만 듣고 끝나는 건 아닐까요?<br>숙제와 단어는 누가 관리하나요?</p>
+          <p>수업만 듣고 끝날까요?<br>숙제와 단어는 누가 봐주나요?</p>
         </div>
         <div class="q">
           <span class="qn">질문 03</span>
-          <p>우리 아이 학교 시험지를<br>원장이 직접 보고 분석해 줄까요?</p>
+          <p>우리 학교 시험지,<br>원장이 직접 볼까요?</p>
         </div>
       </div>
-      <p class="qs-note">세 질문에 대한 샤인영어의 답은 아래 세 가지입니다.</p>
+      <p class="qs-note">세 질문의 답은 아래 세 가지입니다.</p>
     </div>
   </section>
 
@@ -397,23 +429,23 @@
         <span class="num" aria-hidden="true">01</span>
         <div>
           <h3>1인 원장 100% 직강</h3>
-          <p>서울대학교 영어교육과 출신 원장이 초등부부터 중등부까지 전 반을 직접 강의하고 첨삭합니다. 학기 중에 담임이 바뀌거나 아이를 처음부터 다시 파악해야 하는 일이 없습니다. 중·고등학교에서 13년을 가르친 경험이 수업 설계의 바탕입니다.</p>
+          <p>서울대학교 영어교육과 출신 원장이 전 반을 직접 강의·첨삭합니다. 학기 중 담임이 바뀌지 않고, 중·고등학교 13년의 경험이 수업 설계의 바탕입니다.</p>
         </div>
       </div>
 
       <div class="sol">
         <span class="num" aria-hidden="true">02</span>
         <div>
-          <h3>수업마다 발송되는 학부모 데일리 리포트</h3>
-          <p>매 수업의 단어 테스트 결과와 과제, 오늘 다룬 내용을 그날 학부모님께 직접 보내드립니다. 아이가 무엇을 했고 무엇이 남았는지 집에서 그대로 확인하실 수 있습니다. 숙제와 단어는 다음 수업 전에 다시 확인합니다.</p>
+          <h3>수업마다 학부모 데일리 리포트</h3>
+          <p>단어 테스트·과제·오늘 다룬 내용을 그날 학부모님께 보냅니다. 숙제와 단어는 다음 수업 전에 다시 확인합니다.</p>
         </div>
       </div>
 
       <div class="sol">
         <span class="num" aria-hidden="true">03</span>
         <div>
-          <h3>수성구 학교별 기출·외부지문 정밀 분석</h3>
-          <p>경신·동도·대구동·소선여·신명여·오성·정화·제일중의 내신 기출과 외부지문을 학교별로 분석해 서술형까지 대비합니다. 우리 아이 학교의 시험지도 원장이 직접 읽고, 다음 수업에 반영합니다.</p>
+          <h3>수성구 학교별 기출·외부지문 분석</h3>
+          <p>수성구 8개 중학교의 기출과 외부지문을 학교별로 분석해 서술형까지 대비합니다. 우리 학교 시험지도 원장이 직접 읽습니다.</p>
         </div>
       </div>
     </div>
@@ -425,7 +457,7 @@
       <div class="sec-head">
         <span class="kicker">Regular Class <span class="dot">·</span> 상시 운영</span>
         <h2>학기 중 정규반,<br class="m-br"> 내신과 고등 준비를 함께 봅니다</h2>
-        <p class="lede">샤인영어의 정규반은 학기 내내 이어집니다. 예비 초6(현 초5)부터 중3까지, 원장이 전 반을 직접 가르치며 내신·문법·독해·어휘를 함께 관리합니다.</p>
+        <p class="lede">학기 내내 이어지는 정규반. 예비 초6(현 초5)부터 중3까지, 원장이 내신과 고등 준비를 함께 봅니다.</p>
       </div>
 
       <dl class="reg-spec">
@@ -435,11 +467,11 @@
         </div>
         <div>
           <dt>수업</dt>
-          <dd>서울대학교 영어교육과 출신 원장 100% 직강<em>강사를 두지 않고 전 반을 원장이 직접 강의·첨삭</em></dd>
+          <dd>서울대학교 영어교육과 출신 원장 100% 직강<em>전 반을 원장이 직접 강의·첨삭</em></dd>
         </div>
         <div>
           <dt>관리</dt>
-          <dd>내신·문법·독해·어휘를 한 흐름으로<em>단어 테스트·과제·수업 내용을 그날 학부모 리포트로 전달</em></dd>
+          <dd>내신·문법·독해·어휘를 한 흐름으로<em>단어·과제·수업 내용을 그날 리포트로 전달</em></dd>
         </div>
         <div>
           <dt>내신</dt>
@@ -447,7 +479,7 @@
         </div>
         <div>
           <dt>반 편성</dt>
-          <dd>반과 수업 시간은 상담에서 안내<em>현재 학년·학교·지금의 영어 상황을 문자로 주시면 함께 정합니다</em></dd>
+          <dd>반과 수업 시간은 상담에서 안내<em>학년·학교·영어 상황을 문자로 주시면 함께 정합니다</em></dd>
         </div>
       </dl>
 
@@ -455,16 +487,16 @@
         <div class="reg-cls">
           <span class="s">초등 → 중등</span>
           <span class="t">예비 초6반 (현 초5)</span>
-          <p>중등에 올라가기 전에 문법 기초와 어휘를 잡고, 중등 내신 독해로 넘어갑니다. 초등에서 올라온 아이가 중등 내신과 고등 영어의 문턱을 한 번에 넘도록 짜여 있습니다.</p>
+          <p>중등 전에 문법 기초와 어휘를 잡고, 내신 독해로 넘어갑니다. 중등 내신과 고등 영어의 문턱을 한 번에 넘도록 짜여 있습니다.</p>
         </div>
         <div class="reg-cls">
           <span class="s">내신 + 고등 준비</span>
           <span class="t">중등부 (중1 ~ 중3)</span>
-          <p>수성구 내신과 고등 준비를 함께 봅니다. 우리 아이 학교의 시험지를 원장이 직접 읽고 다음 수업에 반영하며, 고등 영어로 이어지는 문법·독해·어휘를 학기 중에 계속 쌓습니다.</p>
+          <p>수성구 내신과 고등 준비를 함께 봅니다. 우리 학교 시험지를 원장이 직접 읽어 다음 수업에 반영합니다.</p>
         </div>
       </div>
 
-      <p class="reg-note">정규반은 학기 중 상시로 상담을 받습니다. 현재 학년과 학교, 지금의 영어 상황을 문자로 알려주시면 반과 시작 시점을 함께 정합니다.</p>
+      <p class="reg-note">정규반은 학기 중 상시 상담합니다. 학년·학교·영어 상황을 문자로 주시면 반과 시작 시점을 정합니다.</p>
     </div>
   </section>
 
@@ -517,13 +549,13 @@
           <div>
             <dt>상담</dt>
             <dd><a class="strong" href="tel:01077750590">010-7775-0590</a>
-              <span class="sub">수업 중에는 전화를 받기 어렵습니다. 문자를 남겨주시면 확인 후 연락드립니다.</span>
+              <span class="sub">수업 중에는 전화가 어렵습니다. 문자 주시면 확인 후 연락드립니다.</span>
             </dd>
           </div>
           <div>
             <dt>상담 내용</dt>
-            <dd>현재 학년과 학교, 지금의 영어 상황을 문자로 알려주시면 반과 시작 시점을 함께 정합니다.
-              <span class="sub">지금 학년에서 무엇부터 잡아야 하는지도 상담에서 안내드립니다.</span>
+            <dd>학년과 학교, 영어 상황을 문자로 주시면 반과 시작 시점을 정합니다.
+              <span class="sub">무엇부터 잡아야 하는지도 상담에서 안내드립니다.</span>
             </dd>
           </div>
         </dl>
@@ -561,6 +593,12 @@
   "url": "https://loveinny7.github.io/shine-report/about/",
   "telephone": "+82-10-7775-0590",
   "description": "서울대학교 영어교육과 출신 1인 원장 직강 영어학원. 예비 초6(현 초5)부터 중3까지, 수성구 내신과 고등 준비.",
+  "founder": {
+    "@type": "Person",
+    "name": "이정인",
+    "jobTitle": "원장",
+    "alumniOf": "서울대학교 사범대학 영어교육과"
+  },
   "address": {
     "@type": "PostalAddress",
     "streetAddress": "범어로18길 19, 3층",

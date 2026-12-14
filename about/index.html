@@ -180,29 +180,28 @@
   .sol h3{margin-bottom:10px}
   .sol p{color:var(--ink-soft);font-size:17px;line-height:1.9;max-width:58ch}
 
-  /* ── 특강 ──────────────────────────────── */
-  .classes{display:grid;grid-template-columns:1fr;border:1px solid var(--navy);background:var(--white)}
-  @media (min-width:860px){ .classes{grid-template-columns:1fr 1fr} }
-  .cls + .cls{border-top:1px solid var(--navy)}
-  @media (min-width:860px){ .cls + .cls{border-top:0;border-left:1px solid var(--navy)} }
-  .cls-head{background:var(--navy);color:#fff;padding:16px 22px;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-  .cls-head .t{font-family:var(--sans);font-size:18px;font-weight:700;letter-spacing:-.03em}
-  .cls-head .s{font-size:12px;font-weight:600;letter-spacing:.14em;color:#D9C08A;white-space:nowrap}
-  .cls dl{padding:6px 22px 20px}
-  .cls .row{display:grid;grid-template-columns:74px minmax(0,1fr);gap:12px;padding:11px 0;border-bottom:1px solid var(--rule)}
-  .cls .row:last-child{border-bottom:0}
-  .cls dt{font-size:14px;font-weight:600;color:var(--gold-ink);letter-spacing:.03em;padding-top:2px}
-  .cls dd{font-size:16px;color:var(--ink);letter-spacing:-.01em;line-height:1.6}
-  .cls .price{font-size:19px;font-weight:800;color:var(--navy);letter-spacing:-.03em}
-  .cls .price small{font-family:var(--sans);font-size:14px;font-weight:400;color:var(--ink-soft);display:block;margin-top:3px;letter-spacing:-.01em}
+  /* ── 정규반 ────────────────────────────── */
+  .reg-spec{border:1px solid var(--navy);background:var(--white)}
+  .reg-spec > div{display:grid;grid-template-columns:74px minmax(0,1fr);gap:12px;padding:16px 20px;border-top:1px solid var(--rule)}
+  .reg-spec > div:first-child{border-top:0}
+  @media (min-width:760px){
+    .reg-spec > div{grid-template-columns:112px minmax(0,1fr);gap:22px;padding:19px 28px}
+  }
+  .reg-spec dt{font-size:13px;font-weight:700;letter-spacing:.14em;color:var(--gold-ink);padding-top:3px}
+  .reg-spec dd{font-size:16.5px;color:var(--ink);letter-spacing:-.01em;line-height:1.65}
+  .reg-spec dd em{display:block;font-style:normal;font-size:15px;color:var(--ink-soft);margin-top:4px;line-height:1.6}
 
-  .fine{margin-top:20px;padding-left:14px;border-left:2px solid var(--gold);font-size:15.5px;line-height:1.8;color:var(--ink-soft);max-width:64ch}
+  .reg-classes{display:grid;grid-template-columns:1fr;border:1px solid var(--rule-strong);background:var(--white);margin-top:24px}
+  @media (min-width:860px){ .reg-classes{grid-template-columns:1fr 1fr} }
+  .reg-cls{padding:24px 22px}
+  @media (min-width:760px){ .reg-cls{padding:28px 26px} }
+  .reg-cls + .reg-cls{border-top:1px solid var(--rule-strong)}
+  @media (min-width:860px){ .reg-cls + .reg-cls{border-top:0;border-left:1px solid var(--rule-strong)} }
+  .reg-cls .t{display:block;font-size:19px;font-weight:800;color:var(--navy);letter-spacing:-.03em;line-height:1.4}
+  .reg-cls .s{display:block;font-size:11.5px;font-weight:700;letter-spacing:.18em;color:var(--gold-ink);margin-bottom:14px}
+  .reg-cls p{margin-top:14px;padding-top:15px;border-top:1px solid var(--rule);font-size:16px;color:var(--ink-soft);line-height:1.82}
 
-  .regular{margin-top:38px;background:var(--white);border:1px solid var(--rule);border-left:3px solid var(--gold);padding:24px 22px}
-  @media (min-width:760px){ .regular{padding:30px 30px} }
-  .regular .r-lbl{display:block;font-size:11.5px;font-weight:700;letter-spacing:.2em;color:var(--gold-ink);margin-bottom:10px}
-  .regular h3{margin-bottom:8px}
-  .regular p{font-size:16.5px;color:var(--ink-soft);line-height:1.85;max-width:66ch}
+  .reg-note{margin-top:24px;padding-left:14px;border-left:2px solid var(--gold);font-size:15.5px;line-height:1.85;color:var(--ink-soft);max-width:64ch}
 
   /* ── 후기 (실제 후기 수령 후 표시) ───────── */
   .reviews{display:grid;grid-template-columns:1fr;gap:0;border:1px solid var(--rule);background:var(--white)}
@@ -254,7 +253,7 @@
     .hero-grid{display:block}
     .panel{margin-top:16pt;max-width:300px}
     .panel-mark{max-width:110px}
-    .panel,.classes,.cls,.regular,.contact-card,.facts,.foot,.sol,.q{break-inside:avoid}
+    .panel,.reg-spec,.reg-cls,.contact-card,.facts,.foot,.sol,.q{break-inside:avoid}
     .wrap{max-width:none;padding:0}
     .actions{gap:6pt}
     .foot .wrap{display:block}
@@ -413,49 +412,52 @@
     </div>
   </section>
 
-  <!-- ── 특강·정규반 ───────────────────────── -->
-  <section id="winter">
+  <!-- ── 정규반 ───────────────────────────── -->
+  <section id="regular">
     <div class="wrap">
       <div class="sec-head">
-        <span class="kicker"><span class="num">2027</span> Winter</span>
-        <h2>겨울방학 4주 문법·서술형 특강</h2>
-        <p class="lede">문법을 한 번 끝까지 정리하고, 서술형으로 확인하는 4주입니다. 두 반 모두 주 2회·8회, 오후 1시~3시, 수강료 40만 원(자체교재 포함)입니다.</p>
+        <span class="kicker">Regular Class <span class="dot">·</span> 상시 운영</span>
+        <h2>학기 중 정규반,<br class="m-br"> 내신과 고등 준비를 함께 봅니다</h2>
+        <p class="lede">샤인영어의 정규반은 학기 내내 이어집니다. 예비 초6(현 초5)부터 중3까지, 원장이 전 반을 직접 가르치며 내신·문법·독해·어휘를 함께 관리합니다.</p>
       </div>
 
-      <div class="classes">
-        <div class="cls">
-          <div class="cls-head">
-            <span class="t">월·목 기초반</span>
-            <span class="s">8회 · 4주</span>
-          </div>
-          <dl>
-            <div class="row"><dt>기간</dt><dd>2027. 1. 4.(월) ~ 1. 28.(목)</dd></div>
-            <div class="row"><dt>시간</dt><dd>오후 1시 ~ 3시</dd></div>
-            <div class="row"><dt>횟수</dt><dd>8회 (주 2회)</dd></div>
-            <div class="row"><dt>수강료</dt><dd class="price">40만 원<small>자체교재 포함</small></dd></div>
-          </dl>
+      <dl class="reg-spec">
+        <div>
+          <dt>대상</dt>
+          <dd>예비 초6(현 초5) ~ 중3<em>고등 준비 완성</em></dd>
         </div>
-        <div class="cls">
-          <div class="cls-head">
-            <span class="t">화·금 심화반</span>
-            <span class="s">8회 · 4주</span>
-          </div>
-          <dl>
-            <div class="row"><dt>기간</dt><dd>2027. 1. 8.(금) ~ 2. 5.(금)</dd></div>
-            <div class="row"><dt>시간</dt><dd>오후 1시 ~ 3시</dd></div>
-            <div class="row"><dt>횟수</dt><dd>8회 (주 2회)</dd></div>
-            <div class="row"><dt>수강료</dt><dd class="price">40만 원<small>자체교재 포함</small></dd></div>
-          </dl>
+        <div>
+          <dt>수업</dt>
+          <dd>서울대학교 영어교육과 출신 원장 100% 직강<em>강사를 두지 않고 전 반을 원장이 직접 강의·첨삭</em></dd>
+        </div>
+        <div>
+          <dt>관리</dt>
+          <dd>내신·문법·독해·어휘를 한 흐름으로<em>단어 테스트·과제·수업 내용을 그날 학부모 리포트로 전달</em></dd>
+        </div>
+        <div>
+          <dt>내신</dt>
+          <dd>수성구 8개 중학교 학교별 대비<em>경신·동도·대구동·소선여·신명여·오성·정화·제일중 기출·외부지문·서술형</em></dd>
+        </div>
+        <div>
+          <dt>반 편성</dt>
+          <dd>반과 수업 시간은 상담에서 안내<em>현재 학년·학교·지금의 영어 상황을 문자로 주시면 함께 정합니다</em></dd>
+        </div>
+      </dl>
+
+      <div class="reg-classes">
+        <div class="reg-cls">
+          <span class="s">초등 → 중등</span>
+          <span class="t">예비 초6반 (현 초5)</span>
+          <p>중등에 올라가기 전에 문법 기초와 어휘를 잡고, 중등 내신 독해로 넘어갑니다. 초등에서 올라온 아이가 중등 내신과 고등 영어의 문턱을 한 번에 넘도록 짜여 있습니다.</p>
+        </div>
+        <div class="reg-cls">
+          <span class="s">내신 + 고등 준비</span>
+          <span class="t">중등부 (중1 ~ 중3)</span>
+          <p>수성구 내신과 고등 준비를 함께 봅니다. 우리 아이 학교의 시험지를 원장이 직접 읽고 다음 수업에 반영하며, 고등 영어로 이어지는 문법·독해·어휘를 학기 중에 계속 쌓습니다.</p>
         </div>
       </div>
 
-      <p class="fine">두 반 모두 초5~중3이 함께 듣습니다. 학년이 아니라 지금의 문법 실력과 목표에 맞춰 반을 안내드립니다. 고등학교 입학 전, 문법과 서술형을 끝내는 것이 이 특강의 목적입니다.</p>
-
-      <div class="regular">
-        <span class="r-lbl">Regular Class</span>
-        <h3>정규반 · 예비 초6(현 초5) ~ 중등부</h3>
-        <p>예비 초6반은 오후 3시~5시에 시작합니다. 중등부는 수성구 내신과 고등 준비를 함께 봅니다. 초등에서 올라온 아이가 중등 내신과 고등 영어의 문턱을 한 번에 넘도록 짜여 있습니다.</p>
-      </div>
+      <p class="reg-note">정규반은 학기 중 상시로 상담을 받습니다. 현재 학년과 학교, 지금의 영어 상황을 문자로 알려주시면 반과 시작 시점을 함께 정합니다.</p>
     </div>
   </section>
 
@@ -514,7 +516,7 @@
           <div>
             <dt>상담 내용</dt>
             <dd>현재 학년과 학교, 지금의 영어 상황을 문자로 알려주시면 반과 시작 시점을 함께 정합니다.
-              <span class="sub">겨울 특강과 정규반 어느 쪽이 맞는지도 상담에서 안내드립니다.</span>
+              <span class="sub">지금 학년에서 무엇부터 잡아야 하는지도 상담에서 안내드립니다.</span>
             </dd>
           </div>
         </dl>

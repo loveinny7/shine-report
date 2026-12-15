@@ -670,7 +670,7 @@ body.locked .gate{display:flex}
         <li><code>ghp_...</code>를 복사해 위 칸에 붙여넣기</li>
       </ol>
     </details>
-    <p class="gate-foot">열쇠는 이 브라우저에만 저장됩니다 · 학생 명렬표와 학부모 연락처는 공개 페이지가 아니라 원장님 비공개 저장소에만 있습니다</p>
+    <p class="gate-foot">열쇠는 이 브라우저에만 저장됩니다 · 학생 명렬표·학부모 연락처·임시저장 대기함은 공개 페이지가 아니라 원장님 비공개 저장소(shine-admin-data)에만 있습니다</p>
   </div>
 </div>
 <div class="mtabs" id="mtabs">
@@ -683,7 +683,7 @@ body.locked .gate{display:flex}
       <div class="brand"><span>SHINE ENGLISH</span><i></i><span>샤인영어</span></div>
       <h1>일간 리포트 생성기</h1>
       <p class="sub">명렬표는 🔑 열쇠로 불러옵니다 · 입력은 이 브라우저에 저장되고, 임시저장은 폰↔PC로 이어집니다</p>
-      <p class="sub build-line"><span id="buildTag">화면 v15</span> · <button type="button" id="btnFresh" title="폰에 옛 화면이 남아 있을 때 한 번 누르면 새 판으로 바뀝니다">최신 화면 불러오기</button></p>
+      <p class="sub build-line"><span id="buildTag">화면 v16</span> · <button type="button" id="btnFresh" title="폰에 옛 화면이 남아 있을 때 한 번 누르면 새 판으로 바뀝니다">최신 화면 불러오기</button></p>
       <div class="today-bar">
         <label>날짜 <input type="date" id="dateInput"></label>
         <span class="sent-count" id="sentCount">오늘 발송 0 / 59</span>
@@ -757,7 +757,7 @@ body.locked .gate{display:flex}
 <div class="modal" id="keyModal" hidden>
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="keyTitle">
     <h3 id="keyTitle">🔑 GitHub 열쇠 연결</h3>
-    <p>한 번만 붙여넣으면 <b>이 PC 브라우저에만</b> 저장되고, 생성기 파일에는 저장되지 않습니다. 학부모님께 보낼 짧은 주소를 만들 때만 쓰입니다.</p>
+    <p>한 번만 붙여넣으면 <b>이 PC 브라우저에만</b> 저장되고, 생성기 파일에는 저장되지 않습니다. 학부모님께 보낼 짧은 주소 발행과 비공개 저장소(명렬표·임시저장 대기함)를 여는 데 쓰입니다.</p>
     <ol>
       <li><a class="modal-link" href="https://github.com/settings/tokens/new" target="_blank" rel="noopener">github.com/settings/tokens/new</a> 를 엽니다</li>
       <li><b>Note</b> 칸에 <code>shine-report</code> 입력</li>
@@ -2727,6 +2727,19 @@ function normalizeEntry(e){
   if(!e.autoFill || typeof e.autoFill!=="object") e.autoFill = {type:"", book:"", tag:""};
   if(!Array.isArray(e.tests)) e.tests = [];
   e.tests = e.tests.filter(function(t){ return t && typeof t==="object"; });
+  /* 옛 형식 임시저장(name · score)도 점수가 사라지지 않게: '단어 시험 · 18/50' → 단어 / 18 / 50 */
+  e.tests.forEach(function(t){
+    if(!String(t.label==null?"":t.label).trim() && String(t.name==null?"":t.name).trim()) t.label = String(t.name).trim();
+    if(!String(t.value==null?"":t.value).trim() && String(t.score==null?"":t.score).trim()){
+      var mScore = String(t.score).trim().match(/^(\d+)\s*\/\s*(\d+)$/);
+      if(mScore){
+        if(!String(t.correct==null?"":t.correct).trim()) t.correct = mScore[1];
+        if(!String(t.total==null?"":t.total).trim()) t.total = mScore[2];
+      }else{
+        t.value = String(t.score).trim();
+      }
+    }
+  });
   e.tests.forEach(function(t){
     if(t.total==null) t.total = "";
     if(t.correct==null) t.correct = "";
@@ -2737,6 +2750,7 @@ function normalizeEntry(e){
   });
   e.tests = e.tests.filter(function(t){ return !isLegacyTestRow(t); });
   if(!Array.isArray(e.photos)) e.photos = [];
+  if(!e.photos.length && typeof e.photo === "string" && /^data:image\//.test(e.photo)) e.photos = [{src:e.photo}];
   e.photos = e.photos.filter(function(p){
     return p && typeof p === "object" && /^data:image\//.test(String(p.src || ""));
   });
@@ -3997,6 +4011,14 @@ var PUBLISH = {
   base: "https://loveinny7.github.io/shine-report",
   keyStore: "shineReport.githubToken.v1"
 };
+/* 임시저장 대기함은 공개 저장소가 아니라 비공개 저장소에 둔다.
+   (공개 저장소에 두면 학생 이름·학부모 번호·시험지 사진이 누구나 볼 수 있는 곳에 쌓인다) */
+var DRAFTSTORE = {
+  owner: "loveinny7",
+  repo: "shine-admin-data",
+  branch: "main",
+  dir: "_drafts"
+};
 var PUB_ID_CHARS = "abcdefghjkmnpqrstuvwxyz23456789";
 var pubBusy = false;
 
@@ -4007,7 +4029,7 @@ var pubBusy = false;
    개수 표시 등)이 안 보인다. 배포된 판(version.json)과 지금 그려진 판이
    다르면 스스로 한 번 새로 불러와, 옛 화면에 갇히지 않게 한다.
    ============================================================ */
-var BUILD = "v15";
+var BUILD = "v16";
 var freshBusy = false;
 var lastTypedAt = 0;   /* 마지막으로 글자를 넣은 시각 — 입력 중에는 화면을 갈아엎지 않는다 */
 document.addEventListener("input", function(){ lastTypedAt = Date.now(); }, true);
@@ -4139,7 +4161,13 @@ async function verifyToken(token){
     throw new Error("이 열쇠에는 쓰기 권한이 없습니다. 만들 때 repo 를 체크해 주세요.");
   }
   var br = await fetch("https://api.github.com/repos/"+PUBLISH.owner+"/"+PUBLISH.repo+"/branches/"+PUBLISH.branch, {headers: apiHeaders(token), cache:"no-store"});
-  return {branch: br.ok};
+  /* 비공개 저장소(명렬표·임시저장 대기함)까지 열리는 열쇠인지도 같이 본다 */
+  var adminOk = false;
+  try{
+    var ar = await fetch("https://api.github.com/repos/"+DRAFTSTORE.owner+"/"+DRAFTSTORE.repo, {headers: apiHeaders(token), cache:"no-store"});
+    adminOk = !!ar.ok;
+  }catch(e){}
+  return {branch: br.ok, admin: adminOk};
 }
 async function saveKeyFromModal(){
   var t = String(document.getElementById("keyInput").value||"").trim();
@@ -4158,7 +4186,7 @@ async function saveKeyFromModal(){
     updateKeyButton();
     DRAFT.hash = ""; DRAFT.cache = {}; DRAFT.loaded = false; renderDraftBadge();
     if(r.branch){
-      keyMsg("연결됐습니다 · "+PUBLISH.owner+"/"+PUBLISH.repo+" ("+PUBLISH.branch+")");
+      keyMsg("연결됐습니다 · "+PUBLISH.owner+"/"+PUBLISH.repo+" ("+PUBLISH.branch+")"+(r.admin===false ? (" · 비공개 저장소("+DRAFTSTORE.repo+") 권한이 없어 대기함·명렬표가 안 열립니다") : ""), r.admin===false);
       toast("GitHub 열쇠를 연결했습니다");
       refreshDrafts();
       adminLoad();
@@ -4266,7 +4294,10 @@ var PHOTO_CACHE = {};   /* dataURL -> HTMLImageElement (PNG 그리기용) */
 
 function photosOf(e){
   var ps = (e && e.photos) || [];
-  return ps.filter(function(p){ return p && p.src; });
+  ps = ps.filter(function(p){ return p && p.src; });
+  /* 옛 형식 초안은 사진 하나를 photo(data:) 로 갖고 있다 — 사진이 사라지지 않게 같이 센다 */
+  if(!ps.length && e && typeof e.photo === "string" && /^data:image\//.test(e.photo)) ps = [{src:e.photo}];
+  return ps;
 }
 function photoFieldHtml(e){
   var ps = photosOf(e);
@@ -4404,6 +4435,9 @@ function openSms(){
 
 /* ============================================================
    8-E. 대기함 — 폰에서 올린 임시저장을 PC에서 (GitHub · 열쇠 해시 경로)
+   ------------------------------------------------------------
+   저장 위치는 비공개 저장소(shine-admin-data)의 _drafts/<열쇠해시>/drafts.json 이다.
+   공개 저장소(shine-report)에는 학생 이름·번호·사진이 남지 않는다.
    ============================================================ */
 var DRAFT = {hash:"", cache:{}, remoteSha:null, updatedAt:"", busy:false, loaded:false};
 var SHA256_K = [
@@ -4479,7 +4513,17 @@ async function sha256Hex(str){
   return sha256Fallback(str);
 }
 function draftsContentsUrl(h){
-  return "https://api.github.com/repos/"+PUBLISH.owner+"/"+PUBLISH.repo+"/contents/_drafts/"+h+"/drafts.json";
+  return "https://api.github.com/repos/"+DRAFTSTORE.owner+"/"+DRAFTSTORE.repo+"/contents/"+DRAFTSTORE.dir+"/"+h+"/drafts.json";
+}
+/* 대기함은 비공개 저장소라, 열쇠에 그 저장소 권한이 없으면 403/404 가 온다 — 무슨 일인지 알려 준다 */
+function draftsError(status, body){
+  var msg = (body && body.message) ? String(body.message) : "";
+  if(status === 401) return "열쇠가 올바르지 않거나 만료됐습니다. 🔑 열쇠를 다시 연결해 주세요.";
+  if(status === 403 && !/rate limit/i.test(msg))
+    return "이 열쇠에는 비공개 저장소("+DRAFTSTORE.repo+") 권한이 없습니다. 열쇠를 만들 때 repo 권한을 체크하고, 세밀한 토큰(fine-grained)이면 "+DRAFTSTORE.repo+" 저장소도 함께 선택해 다시 연결해 주세요.";
+  if(status === 404)
+    return "비공개 저장소("+DRAFTSTORE.repo+")의 대기함에 닿지 못했습니다. 열쇠에 "+DRAFTSTORE.repo+" 저장소가 들어 있는지 확인해 주세요.";
+  return friendlyApiError(status, body);
 }
 async function draftHash(){
   if(DRAFT.hash) return DRAFT.hash;
@@ -4499,10 +4543,10 @@ async function ghGetDrafts(){
   var t = getToken();
   if(!t) throw new Error("GitHub 열쇠가 필요합니다. 🔑 열쇠 연결을 먼저 해 주세요.");
   var h = await draftHash();
-  var res = await fetch(draftsContentsUrl(h)+"?ref="+encodeURIComponent(PUBLISH.branch)+"&t="+Date.now(),
+  var res = await fetch(draftsContentsUrl(h)+"?ref="+encodeURIComponent(DRAFTSTORE.branch)+"&t="+Date.now(),
                         {headers: apiHeaders(t), cache:"no-store"});
   if(res.status === 404) return {exists:false, sha:null, data:{version:1, updatedAt:"", drafts:{}}};
-  if(!res.ok) throw new Error(friendlyApiError(res.status, await apiJson(res)));
+  if(!res.ok) throw new Error(draftsError(res.status, await apiJson(res)));
   var j = await apiJson(res);
   var data = {version:1, updatedAt:"", drafts:{}};
   try{
@@ -4518,7 +4562,7 @@ async function ghPutDrafts(data, sha){
   var payload = {
     message: "drafts "+new Date().toISOString().slice(0,16).replace("T"," "),
     content: b64utf8(JSON.stringify(data)),
-    branch: PUBLISH.branch
+    branch: DRAFTSTORE.branch
   };
   if(sha) payload.sha = sha;
   var res = await fetch(draftsContentsUrl(h), {method:"PUT", headers:apiHeaders(t), body:JSON.stringify(payload)});
@@ -4527,7 +4571,7 @@ async function ghPutDrafts(data, sha){
     if(again.sha) payload.sha = again.sha; else delete payload.sha;
     res = await fetch(draftsContentsUrl(h), {method:"PUT", headers:apiHeaders(t), body:JSON.stringify(payload)});
   }
-  if(!res.ok) throw new Error(friendlyApiError(res.status, await apiJson(res)));
+  if(!res.ok) throw new Error(draftsError(res.status, await apiJson(res)));
   var j = await apiJson(res);
   return {sha:(j && j.content && j.content.sha) || null};
 }
@@ -4561,14 +4605,16 @@ function renderDraftList(){
     return;
   }
   keys.sort(function(a,b){
-    return String((DRAFT.cache[b]||{}).updatedAt||"").localeCompare(String((DRAFT.cache[a]||{}).updatedAt||""));
+    var ta = String((DRAFT.cache[a]||{}).updatedAt || (DRAFT.cache[a]||{}).savedAt || "");
+    var tb = String((DRAFT.cache[b]||{}).updatedAt || (DRAFT.cache[b]||{}).savedAt || "");
+    return tb.localeCompare(ta);
   });
   box.innerHTML = keys.map(function(k){
     var d = DRAFT.cache[k] || {};
     var e = d.entry || {};
     var ps = photosOf(e);
     var thumb = ps.length ? '<span class="di-thumb"><img src="'+esc(ps[0].src)+'" alt=""></span>' : "";
-    var meta = [dateLabel(d.date||""), fmtDraftTime(d.updatedAt), (ps.length ? "사진 "+ps.length+"장" : "사진 없음")].filter(Boolean).join(" · ");
+    var meta = [dateLabel(d.date||""), fmtDraftTime(d.updatedAt || d.savedAt), (ps.length ? "사진 "+ps.length+"장" : "사진 없음")].filter(Boolean).join(" · ");
     var lead = String(e.noteLead||"").trim();
     /* 테스트 개수도 목록에서 바로 보이게 (불러오기 전에 숫자를 확인할 수 있게) */
     var tline = ((e.tests)||[]).filter(function(t){

@@ -4549,8 +4549,18 @@ async function ghGetDrafts(){
   if(!res.ok) throw new Error(draftsError(res.status, await apiJson(res)));
   var j = await apiJson(res);
   var data = {version:1, updatedAt:"", drafts:{}};
+  /* 1MB를 넘으면 contents 응답에 내용이 실리지 않는다 — blob 으로 받아 온다(사진이 쌓이면 넘어간다) */
+  var raw = "";
+  if(j && j.content) raw = unb64utf8(j.content);
+  else if(j && j.sha){
+    try{
+      var hd = apiHeaders(t); hd.Accept = "application/vnd.github.raw";
+      var bres = await fetch("https://api.github.com/repos/"+DRAFTSTORE.owner+"/"+DRAFTSTORE.repo+"/git/blobs/"+j.sha, {headers:hd, cache:"no-store"});
+      if(bres.ok) raw = await bres.text();
+    }catch(e){}
+  }
   try{
-    var parsed = JSON.parse(unb64utf8((j && j.content) || ""));
+    var parsed = JSON.parse(raw);
     if(parsed && parsed.drafts && typeof parsed.drafts === "object") data = parsed;
   }catch(e){}
   if(!data.drafts || typeof data.drafts !== "object") data.drafts = {};

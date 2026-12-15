@@ -683,7 +683,7 @@ body.locked .gate{display:flex}
       <div class="brand"><span>SHINE ENGLISH</span><i></i><span>샤인영어</span></div>
       <h1>일간 리포트 생성기</h1>
       <p class="sub">명렬표는 🔑 열쇠로 불러옵니다 · 입력은 이 브라우저에 저장되고, 임시저장은 폰↔PC로 이어집니다</p>
-      <p class="sub build-line"><span id="buildTag">화면 v16</span> · <button type="button" id="btnFresh" title="폰에 옛 화면이 남아 있을 때 한 번 누르면 새 판으로 바뀝니다">최신 화면 불러오기</button></p>
+      <p class="sub build-line"><span id="buildTag">화면 v17</span> · <button type="button" id="btnFresh" title="폰에 옛 화면이 남아 있을 때 한 번 누르면 새 판으로 바뀝니다">최신 화면 불러오기</button></p>
       <div class="today-bar">
         <label>날짜 <input type="date" id="dateInput"></label>
         <span class="sent-count" id="sentCount">오늘 발송 0 / 59</span>
@@ -1949,8 +1949,18 @@ function toast(msg){
 /* ============================================================
    2-B. 수업 유형 · 교재 (요일별 문법/독해)
    ============================================================ */
-function weekdayType(iso){
+/* 두 요일 모두 문법으로 하는 반 — 반 이름 그대로, 두 수업일 모두 '문법'이 기본값 */
+var BOTH_GRAMMAR = {
+  "화/금 7-9 중2": {days:[2,5], label:"화·금"},
+  "수/토 중2":     {days:[3,6], label:"수·토"}
+};
+function bothGrammar(group){
+  return BOTH_GRAMMAR[String(group||"").trim()] || null;
+}
+function weekdayType(iso, group){
   var d = parseISO(iso).getDay();          /* 0=일 … 6=토 */
+  var bg = bothGrammar(group);
+  if(bg) return bg.days.indexOf(d) >= 0 ? "grammar" : "";   /* 화/금·수/토 반은 두 수업일 모두 문법, 다른 날은 자동 체크 없음 */
   if(d>=1 && d<=3) return "grammar";       /* 월·화·수 → 문법 */
   if(d>=4 && d<=6) return "reading";       /* 목·금·토 → 독해 */
   return "";                               /* 일요일은 자동 체크 없음 */
@@ -2365,9 +2375,13 @@ function hwHeader(iso){
 }
 /* 이 반의 수업 요일(월/목 …)과 날짜가 맞으면 문법/독해 구분을 돌려준다 */
 function hwKindFor(group, iso){
-  var m = /^(월|화|수)\/(목|금|토)/.exec(String(group||""));
+  var g = String(group||"");
+  var d = parseISO(iso).getDay();
+  var bg = bothGrammar(g);
+  if(bg && bg.days.indexOf(d) >= 0) return "grammar";   /* 화/금·수/토 반은 두 수업일 모두 문법 양식 */
+  var m = /^(월|화|수)\/(목|금|토)/.exec(g);
   if(!m) return "";
-  var w = WEEK[parseISO(iso).getDay()];
+  var w = WEEK[d];
   if(w===m[1]) return "grammar";
   if(w===m[2]) return "reading";
   return "";
@@ -2375,7 +2389,7 @@ function hwKindFor(group, iso){
 function hwTemplateFor(group, iso){
   var t = HW_TEMPLATES[group];
   if(!t) return "";
-  var kind = hwKindFor(group, iso) || weekdayType(iso) || "grammar";
+  var kind = hwKindFor(group, iso) || weekdayType(iso, group) || "grammar";
   return t[kind] || t.grammar || t.reading || "";
 }
 /* 적어 둔 숙제 글을 리포트 항목으로 나눈다: 1. 2. 3. 이 한 항목, (1) 등은 그 항목의 아랫줄 */
@@ -2431,7 +2445,9 @@ function hbRefresh(){
   if(!hint) return;
   var d = parseISO(ui.date), day = WEEK[d.getDay()];
   var t = [];
-  t.push("<b>"+esc(g)+"</b> "+(grp?grp.count+"명":"")+" · "+(kind==="reading"?"독해(목·금·토) 양식":"문법(월·화·수) 양식"));
+  var kindText = kind==="reading" ? "독해(목·금·토) 양식"
+               : (bothGrammar(g) ? "문법 양식" : "문법(월·화·수) 양식");
+  t.push("<b>"+esc(g)+"</b> "+(grp?grp.count+"명":"")+" · "+kindText);
   if(grp && !kind) t.push(day+"요일은 이 반 수업일이 아닙니다 — 다른 날짜로 확인하세요");
   hint.innerHTML = t.join("<br>");
 }
@@ -2654,7 +2670,7 @@ function purgeLegacyTests(){
   return any;
 }
 function defaultEntry(st, date, status){
-  var autoType = weekdayType(date);
+  var autoType = weekdayType(date, st.group);
   var autoBook = autoType ? bookSetting(st.name, autoType) : "";
   var baseBook = "";   /* 교과서 칸은 없앴다 — 수업 교재는 교재 설정에서 채운다 */
   var firstBook = baseBook, firstTags = [];
@@ -2717,7 +2733,7 @@ function normalizeEntry(e){
   if(!Array.isArray(e.homework)) e.homework = [];
   e.homework = normalizeHomework(e.homework);
   if(!e.classType || typeof e.classType!=="object"){
-    var wt = weekdayType(e.date);
+    var wt = weekdayType(e.date, (studentByName(e.name)||{}).group);
     e.classType = {grammar: wt==="grammar", reading: wt==="reading"};
     if(e.classTypeManual!=null) e.classTypeManual = false;
   }else{
@@ -2920,9 +2936,11 @@ function classTypeHtml(e){
       + '<span class="ct-icon" aria-hidden="true">'+TYPE[k].icon+'</span>'
       + '<span class="ct-txt"><b>'+TYPE[k].label+'</b><em>'+(b?esc(b):"교재 미등록")+'</em></span></button>';
   }).join("");
+  var bg = bothGrammar((studentByName(name)||{}).group || "");
   var note = e.classTypeManual
     ? '직접 고른 수업 유형입니다 · 다시 눌러 해제하거나 둘 다 체크할 수 있어요'
-    : '월·화·수는 <b>문법</b>, 목·금·토는 <b>독해</b>로 자동 체크됩니다 <span class="ct-auto">자동</span>';
+    : (bg ? bg.label+' 모두 <b>문법</b>으로 자동 체크됩니다 <span class="ct-auto">자동</span>'
+          : '월·화·수는 <b>문법</b>, 목·금·토는 <b>독해</b>로 자동 체크됩니다 <span class="ct-auto">자동</span>');
   var fills = BOOK_KEYS.map(function(k){
     var b = bookSetting(name, k);
     if(!b) return "";
@@ -4029,7 +4047,7 @@ var pubBusy = false;
    개수 표시 등)이 안 보인다. 배포된 판(version.json)과 지금 그려진 판이
    다르면 스스로 한 번 새로 불러와, 옛 화면에 갇히지 않게 한다.
    ============================================================ */
-var BUILD = "v16";
+var BUILD = "v17";
 var freshBusy = false;
 var lastTypedAt = 0;   /* 마지막으로 글자를 넣은 시각 — 입력 중에는 화면을 갈아엎지 않는다 */
 document.addEventListener("input", function(){ lastTypedAt = Date.now(); }, true);
@@ -5221,7 +5239,7 @@ function adminAfterApply(){
       var ph2 = String((store.phones && store.phones[st.name]) || "");
       if(!String(entry.parentPhone||"").trim() && ph2) entry.parentPhone = ph2;
     }
-    var wt = weekdayType(ui.date);
+    var wt = weekdayType(ui.date, st && st.group);
     if(wt) applyBookFor(wt, false, entry);
     applyVocabBook(false, entry);
     commit(true); renderEditor(); renderPreview();
